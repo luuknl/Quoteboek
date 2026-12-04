@@ -424,38 +424,38 @@ setTimeout(() => setShowConfetti(false), 3500);
         ) : (
           <div className="quote-grid">
             {filtered.map(q => (
-              <article className="quote-card" key={q.id}>
-                <div className="quote-symbol">“</div>
-                <div className="quote-heading">
-  <p className="quote-text">{q.quote}</p>
-  <div className="quote-meta-person">
-    <UserRound size={16} />
-    <strong>{q.person}</strong>
-  </div>
-</div>
+             <article className="quote-card" key={q.id}>
+  <div className="quote-symbol">“</div>
 
-                {q.description && (
-                  <p className="description">{q.description}</p>
-                )}
-    {q.location && (
-      <div className="quote-meta-location">
-        <MapPin size={14} />
-        <span>{q.location}</span>
-      </div>
-    )}
+  <div className="quote-heading">
+    <p className="quote-text">{q.quote}</p>
+    <div className="quote-meta-person">
+      <UserRound size={16} />
+      <strong>{q.person}</strong>
+    </div>
   </div>
-</div>
 
-                {isAdmin && (
-                  <button
-                    className="delete-button"
-                    onClick={() => deleteQuote(q.id)}
-                    title="Quote verwijderen"
-                  >
-                    <Trash2 size={15} /> Verwijderen
-                  </button>
-                )}
-              </article>
+  {q.description && (
+    <p className="description">{q.description}</p>
+  )}
+
+  {q.location && (
+    <div className="quote-meta-location">
+      <MapPin size={14} />
+      <span>{q.location}</span>
+    </div>
+  )}
+
+  {isAdmin && (
+    <button
+      className="delete-button"
+      onClick={() => deleteQuote(q.id)}
+      title="Quote verwijderen"
+    >
+      <Trash2 size={15} /> Verwijderen
+    </button>
+  )}
+</article>
             ))}
           </div>
         )}
