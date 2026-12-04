@@ -434,3 +434,30 @@ footer svg { color: #171717; }
     letter-spacing: 1.4px;
   }
 }
+.quote-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border-top: 1px solid #eee;
+  padding-top: 14px;
+  margin-top: 16px;
+}
+
+.quote-meta-person {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #171717;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.quote-meta-location {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #777;
+  font-size: 12px;
+  margin-top: 5px;
+  margin-left: 24px;
+}
