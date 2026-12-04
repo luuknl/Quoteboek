@@ -14,6 +14,32 @@ const supabase = url && key ? createClient(url, key) : null;
 
 const GUEST_EMAIL = "gast@hetgrotequoteboek.nl";
 
+function Confetti() {
+  const pieces = Array.from({ length: 70 }, (_, i) => ({
+    left: Math.random() * 100,
+    delay: Math.random() * 0.8,
+    rotation: Math.random() * 360,
+    color: ["#D8A7B1", "#E6C27A", "#A8B5A0", "#9DB7D5", "#C6A6D8"][i % 5]
+  }));
+
+  return (
+    <div className="confetti-container">
+      {pieces.map((piece, i) => (
+        <span
+          key={i}
+          className="confetti-piece"
+          style={{
+            left: `${piece.left}%`,
+            animationDelay: `${piece.delay}s`,
+            backgroundColor: piece.color,
+            transform: `rotate(${piece.rotation}deg)`
+          }}
+        />
+      ))}
+    </div>
+  );
+}
+
 function App() {
   const [quotes, setQuotes] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -24,6 +50,7 @@ function App() {
   });
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState("");
+  const [showConfetti, setShowConfetti] = useState(false);
   const [session, setSession] = useState(null);
 
   const [accessCode, setAccessCode] = useState("");
@@ -153,6 +180,8 @@ function App() {
       });
       setShowForm(false);
       setNotice("Je quote staat in het grote quote boek!");
+      setShowConfetti(true);
+setTimeout(() => setShowConfetti(false), 3500);
       loadQuotes();
     }
   }
@@ -207,7 +236,9 @@ function App() {
 
   if (!session) {
     return (
-      <div className="app-shell">
+  <>
+    {showConfetti && <Confetti />}
+    <div className="app-shell">
         <div className="modal-backdrop">
           <form className="modal admin-modal" onSubmit={guestLogin}>
             <div className="eyebrow dark">WELKOM BIJ</div>
@@ -566,6 +597,7 @@ function App() {
         </div>
       )}
     </div>
+      </>
   );
 }
 
