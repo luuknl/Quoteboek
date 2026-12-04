@@ -395,18 +395,17 @@ function App() {
             {filtered.map(q => (
               <article className="quote-card" key={q.id}>
                 <div className="quote-symbol">“</div>
-                <p className="quote-text">{q.quote}</p>
+                <div className="quote-heading">
+  <p className="quote-text">{q.quote}</p>
+  <div className="quote-meta-person">
+    <UserRound size={16} />
+    <strong>{q.person}</strong>
+  </div>
+</div>
 
                 {q.description && (
                   <p className="description">{q.description}</p>
                 )}
-
-                <div className="quote-meta">
-  <div className="quote-meta-item">
-    <div className="quote-meta-person">
-      <UserRound size={16} />
-      <strong>{q.person}</strong>
-    </div>
     {q.location && (
       <div className="quote-meta-location">
         <MapPin size={14} />
