@@ -209,7 +209,6 @@ function App() {
 
   if (!session) {
     return (
-  <>
     <div className="app-shell">
         <div className="modal-backdrop">
           <form className="modal admin-modal" onSubmit={guestLogin}>
@@ -303,12 +302,10 @@ function App() {
           </div>
         )}
       </div>
-    </>
     );
   }
 
   return (
-    <>
     <div className="app-shell">
       <header className="hero">
         <div className="topline">
@@ -571,7 +568,6 @@ function App() {
         </div>
       )}
     </div>
-      </>
   );
 }
 
