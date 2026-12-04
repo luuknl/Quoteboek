@@ -402,11 +402,19 @@ function App() {
                 )}
 
                 <div className="quote-meta">
-                  <span><UserRound size={14} />{q.person}</span>
-                  {q.location && (
-                    <span><MapPin size={14} />{q.location}</span>
-                  )}
-                </div>
+  <div className="quote-meta-item">
+    <div className="quote-meta-person">
+      <UserRound size={16} />
+      <strong>{q.person}</strong>
+    </div>
+    {q.location && (
+      <div className="quote-meta-location">
+        <MapPin size={14} />
+        <span>{q.location}</span>
+      </div>
+    )}
+  </div>
+</div>
 
                 {isAdmin && (
                   <button
