@@ -331,6 +331,7 @@ setTimeout(() => setShowConfetti(false), 3500);
           </div>
         )}
       </div>
+  </>
     );
   }
 
