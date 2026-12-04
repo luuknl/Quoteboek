@@ -225,6 +225,36 @@ button { cursor: pointer; }
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+.quote-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.quote-heading .quote-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.quote-heading .quote-meta-person {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  margin-top: 5px;
+}
+
+.quote-heading .quote-meta-person svg {
+  flex-shrink: 0;
+}
+
+.quote-meta-location {
+  margin-top: 5px;
+  margin-left: 0;
+}
 
 .description {
   font-size: 13px;
