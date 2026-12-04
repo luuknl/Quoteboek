@@ -203,15 +203,14 @@ button { cursor: pointer; }
 }
 
 .quote-card {
-  background: #fff;
-  border: 1px solid #e5e5e5;
-  border-radius: 5px;
+  background: #EAE4DA;
+  border: 1px solid #DDD5C9;
+  border-radius: 8px;
   padding: 25px;
   position: relative;
   min-height: 205px;
   box-shadow: 0 3px 12px #00000008;
 }
-
 .quote-symbol {
   font: 64px/.7 Georgia, serif;
   color: #ccc;
