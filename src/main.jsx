@@ -331,12 +331,12 @@ setTimeout(() => setShowConfetti(false), 3500);
           </div>
         )}
       </div>
-  </>
+    </>
     );
   }
 
   return (
-    <></>
+    <>
     <div className="app-shell">
       <header className="hero">
         <div className="topline">
