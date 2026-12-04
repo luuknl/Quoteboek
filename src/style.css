@@ -3,8 +3,8 @@
 
 :root {
   font-family: 'DM Sans', sans-serif;
-  color: #171717;
-  background: #f7f7f7;
+  color: #4B4742;
+  background: #F5F1EA;
   font-synthesis: none;
 }
 
@@ -14,17 +14,17 @@ body { margin: 0; }
 
 .app-shell {
   min-height: 100vh;
-  background: #f7f7f7;
+  background: #F5F1EA;
 }
 
 .hero {
-  background: #fff;
-  color: #111;
+  background: #EAE4DA;
+  color: #4B4742;
   min-height: 370px;
   padding: 27px max(6vw, 24px) 55px;
   position: relative;
   overflow: hidden;
-  border-bottom: 1px solid #e8e8e8;
+  border-bottom: 1px solid #DDD5C9;
 }
 
 .topline {
