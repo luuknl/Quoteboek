@@ -2,6 +2,7 @@ const EDGE = 12;
 const MAX_ZOOM = 2;
 const STEP = 1.3;
 const ZOOM_DURATION = 240;
+const DOUBLE_TAP_INTERVAL = 350;
 const midpoint = (a, b) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
 const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
@@ -17,7 +18,7 @@ export function mountBoardZoom(root) {
   const pointers = new Map();
   let scale = 1, fit = 1, overview = true, moved = false, suppressClick = false;
 
-  let animation = 0, targetScale;
+  let animation = 0, targetScale, lastTap;
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
   function paint() {
@@ -80,6 +81,7 @@ export function mountBoardZoom(root) {
     animation = requestAnimationFrame(tick);
   }
   function step(multiplier) {
+    lastTap = undefined;
     animateZoom((targetScale ?? scale) * multiplier);
   }
   function reset() {
@@ -103,11 +105,17 @@ export function mountBoardZoom(root) {
   }
   const opts = { signal: listeners.signal };
   const on = (el, event, fn, options = {}) => el.addEventListener(event, fn, { ...opts, ...options });
-  const showOverview = () => animateZoom(fit, center(), undefined, reset);
+  const showOverview = () => {
+    lastTap = undefined;
+    animateZoom(fit, center(), undefined, reset);
+  };
   on(plus, "click", () => step(STEP));
   on(out, "click", () => step(1 / STEP));
   on(home, "click", showOverview);
-  on(root, "pinboard:read-note", e => read(e.detail));
+  on(root, "pinboard:read-note", e => {
+    lastTap = undefined;
+    read(e.detail);
+  });
   on(view, "keydown", e => {
     if (e.target !== view || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.key === "+" || e.key === "=") step(STEP);
@@ -120,11 +128,14 @@ export function mountBoardZoom(root) {
   const interactive = e => e.target.closest("button, a, input, select, textarea");
   on(view, "pointerdown", e => {
     if (e.button !== 0 || (e.pointerType === "mouse" && interactive(e))) return;
-    if (!pointers.size) { stopAnimation(); paint(); moved = false; suppressClick = false; }
+    if (!pointers.size) { moved = false; suppressClick = false; }
     if (pointers.size >= 2) return;
     const p = point(e);
     pointers.set(e.pointerId, { start: p, latest: p });
     if (pointers.size === 2) {
+      lastTap = undefined;
+      stopAnimation();
+      paint();
       moved = true;
       for (const id of pointers.keys()) view.setPointerCapture?.(id);
     }
@@ -141,7 +152,13 @@ export function mountBoardZoom(root) {
       return;
     }
     if (!moved && distance(item.start, next) < 6) return;
-    if (!moved) { moved = true; view.setPointerCapture?.(e.pointerId); }
+    if (!moved) {
+      lastTap = undefined;
+      stopAnimation();
+      paint();
+      moved = true;
+      view.setPointerCapture?.(e.pointerId);
+    }
     view.scrollLeft -= next.x - old.x;
     view.scrollTop -= next.y - old.y;
     view.classList.add("is-dragging");
@@ -152,13 +169,27 @@ export function mountBoardZoom(root) {
     if (!pointers.size) view.classList.remove("is-dragging");
   }
   on(view, "pointerup", end);
-  on(view, "pointercancel", end);
+  on(view, "pointercancel", e => {
+    lastTap = undefined;
+    end(e);
+  });
   on(view, "lostpointercapture", end);
   on(view, "pointerleave", e => { if (!view.hasPointerCapture?.(e.pointerId) && e.pointerType === "mouse") end(e); });
   on(view, "click", e => {
     if (suppressClick && e.detail !== 0) { e.preventDefault(); e.stopPropagation(); return; }
-    if (scale >= .75 || interactive(e)) return;
-    read(e.target.closest(".quote-card"));
+    const note = !interactive(e) && e.target.closest(".quote-card");
+    if (!note || !board.contains(note)) {
+      lastTap = undefined;
+      return;
+    }
+    const now = performance.now();
+    if (lastTap?.note === note && now - lastTap.time <= DOUBLE_TAP_INTERVAL) {
+      lastTap = undefined;
+      if ((targetScale ?? scale) > fit + .001) showOverview();
+      return;
+    }
+    lastTap = { note, time: now };
+    if ((targetScale ?? scale) < .75) read(note);
   }, { capture: true });
   const observer = new ResizeObserver(resize);
   observer.observe(view);

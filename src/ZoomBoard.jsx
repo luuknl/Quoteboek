@@ -8,7 +8,7 @@ export default function ZoomBoard({ children }) {
   return (
     <div className="zoom-board" ref={root}>
       <div className="board-tools">
-        <p>Tik op een briefje of zoom met twee vingers.</p>
+        <p>Tik op een briefje om in te zoomen. Tik twee keer op hetzelfde briefje voor het hele bord.</p>
         <div className="board-zoom-controls" role="group" aria-label="Zoomen op het prikbord">
           <button type="button" className="secondary-button" data-zoom="out" aria-label="Uitzoomen"><Minus size={16} aria-hidden="true" /></button>
           <span className="board-zoom-level" aria-label="Zoomniveau">100%</span>
