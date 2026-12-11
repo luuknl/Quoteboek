@@ -3,7 +3,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { createClient } from "@supabase/supabase-js";
 import {
-  BookOpen, Plus, Search, MapPin, UserRound, LogIn,
+  BookOpen, Plus, Search, MapPin, LogIn,
   LogOut, Trash2, X, Quote as QuoteIcon, ShieldCheck
 } from "lucide-react";
 import "./style.css";
@@ -23,7 +23,7 @@ function App() {
   const [search, setSearch] = useState("");
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState({
-    person: "", location: "", description: "", quote: ""
+    location: "", description: "", quote: ""
   });
   const [saving, setSaving] = useState(false);
   const [confetti, setConfetti] = useState(null);
@@ -67,7 +67,7 @@ function App() {
 
     const { data, error } = await supabase
       .from("quotes")
-      .select("*")
+      .select("id, location, description, quote")
       .order("created_at", { ascending: false });
 
     if (error) {
@@ -124,7 +124,7 @@ function App() {
     if (!term) return quotes;
 
     return quotes.filter(q =>
-      [q.person, q.location, q.description, q.quote].some(
+      [q.location, q.description, q.quote].some(
         v => (v || "").toLowerCase().includes(term)
       )
     );
@@ -147,7 +147,8 @@ function App() {
     setNotice("");
 
     const { error } = await supabase.from("quotes").insert({
-      person: form.person.trim(),
+      // The database still requires a non-empty legacy person field.
+      person: "Anoniem",
       location: form.location.trim() || null,
       description: form.description.trim() || null,
       quote: form.quote.trim()
@@ -159,7 +160,7 @@ function App() {
       setNotice("Toevoegen lukte niet: " + error.message);
     } else {
       setForm({
-        person: "", location: "", description: "", quote: ""
+        location: "", description: "", quote: ""
       });
       setShowForm(false);
       setNotice("Je quote staat in het grote quote boek!");
@@ -373,7 +374,7 @@ function App() {
             <input
               value={search}
               onChange={e => setSearch(e.target.value)}
-              placeholder="Zoek op quote, persoon of locatie…"
+              placeholder="Zoek op quote, beschrijving of locatie…"
             />
           </div>
 
@@ -412,10 +413,6 @@ function App() {
 
   <div className="quote-heading">
     <p className="quote-text">{q.quote}</p>
-    <div className="quote-meta-person">
-      <UserRound size={16} />
-      <strong>{q.person}</strong>
-    </div>
   </div>
 
   {q.description && (
@@ -472,17 +469,6 @@ function App() {
               VOEG IETS TOE AAN DE VERZAMELING
             </div>
             <h2>Nieuwe quote</h2>
-
-            <label>
-              Wie zei het?
-              <input
-                required
-                maxLength="100"
-                value={form.person}
-                onChange={e => setForm({...form, person: e.target.value})}
-                placeholder="Naam van de persoon"
-              />
-            </label>
 
             <label>
               Wat werd er gezegd?
