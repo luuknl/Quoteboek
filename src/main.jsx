@@ -45,7 +45,7 @@ function App() {
   const [search, setSearch] = useState("");
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState({
-    location: "", description: "", quote: ""
+    location: "", quote: ""
   });
   const [saving, setSaving] = useState(false);
   const [confetti, setConfetti] = useState(null);
@@ -89,7 +89,7 @@ function App() {
 
     const { data, error } = await supabase
       .from("quotes")
-      .select("id, location, description, quote")
+      .select("id, location, quote")
       .order("created_at", { ascending: false });
 
     if (error) {
@@ -146,7 +146,7 @@ function App() {
     if (!term) return quotes;
 
     return quotes.filter(q =>
-      [q.location, q.description, q.quote].some(
+      [q.location, q.quote].some(
         v => (v || "").toLowerCase().includes(term)
       )
     );
@@ -172,7 +172,6 @@ function App() {
       // The database still requires a non-empty legacy person field.
       person: "Anoniem",
       location: form.location.trim() || null,
-      description: form.description.trim() || null,
       quote: form.quote.trim()
     });
 
@@ -182,7 +181,7 @@ function App() {
       setNotice("Toevoegen lukte niet: " + error.message);
     } else {
       setForm({
-        location: "", description: "", quote: ""
+        location: "", quote: ""
       });
       setShowForm(false);
       setNotice("Je quote staat in het grote quote boek!");
@@ -382,7 +381,7 @@ function App() {
               value={search}
               onChange={e => setSearch(e.target.value)}
               placeholder="Zoek in het quoteboek…"
-              aria-label="Zoek op quote, beschrijving of locatie"
+              aria-label="Zoek op quote of locatie"
             />
           </div>
 
@@ -419,7 +418,6 @@ function App() {
               <article className="quote-card" key={q.id}>
                 <span className="quote-symbol" aria-hidden="true">“</span>
                 <blockquote className="quote-text">{q.quote}</blockquote>
-                {q.description && <p className="description">{q.description}</p>}
                 {q.location && (
                   <div className="quote-meta-location">
                     <MapPin size={14} aria-hidden="true" />
@@ -484,17 +482,6 @@ function App() {
                 value={form.location}
                 onChange={e => setForm({...form, location: e.target.value})}
                 placeholder="Bijvoorbeeld: Op kantoor"
-              />
-            </label>
-
-            <label>
-              Beschrijving <span className="optional">(optioneel)</span>
-              <textarea
-                maxLength="500"
-                rows="2"
-                value={form.description}
-                onChange={e => setForm({...form, description: e.target.value})}
-                placeholder="Extra context of het verhaal erachter…"
               />
             </label>
 

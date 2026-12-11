@@ -96,7 +96,7 @@ button { cursor: pointer; }
 .main { flex: 1; padding-block: clamp(24px, 4vw, 42px) 56px; }
 .section-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
 .section-heading h2, .modal h2, .empty h3 { margin: 0; font: 720 1.55rem/1.22 var(--ui); letter-spacing: -.025em; }
-.count, .optional { color: var(--muted); font-size: .85rem; }
+.count { color: var(--muted); font-size: .85rem; }
 .count { padding: 3px 9px; border: 1px solid var(--border); border-radius: 999px; white-space: nowrap; }
 .toolbar { display: flex; gap: 12px; margin: 16px 0 23px; }
 .searchbox {
@@ -151,7 +151,6 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
   font: 720 2.4rem/.85 var(--ui);
 }
 .quote-text { margin: 0; font: 650 clamp(1.12rem, 2.5vw, 1.35rem)/1.4 var(--ui); letter-spacing: -.02em; white-space: pre-wrap; }
-.description { margin: 10px 0 0; color: var(--muted); font-size: .92rem; white-space: pre-wrap; }
 .quote-meta-location { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: .84rem; margin-top: 13px; }
 .quote-meta-location svg { flex: none; }
 .delete-button { margin-top: 15px; min-height: 36px; font-size: .82rem; }
