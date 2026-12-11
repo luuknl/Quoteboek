@@ -14,7 +14,6 @@ export function mountBoardZoom(root) {
   const position = root.querySelector(".board-position");
   const frame = root.querySelector(".board-frame");
   const board = root.querySelector(".quote-grid");
-  const home = root.querySelector("[data-zoom='home']");
   const listeners = new AbortController();
   const pointers = new Map();
   let scale = 1, fit = 1, overview = true, moved = false, suppressClick = false;
@@ -149,13 +148,19 @@ export function mountBoardZoom(root) {
     setReadingNote();
     animateZoom(fit, center(), undefined, reset);
   };
-  on(home, "click", showOverview);
   on(root, "pinboard:read-note", e => {
     lastTap = undefined;
     read(e.detail);
   });
   on(view, "keydown", e => {
-    if (e.target !== view || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === "Escape" && (readingNote || (targetScale ?? scale) > fit + .001)) {
+      showOverview();
+      view.focus({ preventScroll: true });
+      e.preventDefault();
+      return;
+    }
+    if (e.target !== view) return;
     if (e.key === "+" || e.key === "=") step(STEP);
     else if (e.key === "-") step(1 / STEP);
     else if (e.key === "0") showOverview();
