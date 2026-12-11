@@ -4,7 +4,6 @@ const STEP = 1.3;
 const ZOOM_DURATION = 240;
 const DOUBLE_TAP_INTERVAL = 350;
 const SWIPE_DISTANCE = 48;
-const midpoint = (a, b) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
 const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
 export function mountBoardZoom(root) {
@@ -111,7 +110,12 @@ export function mountBoardZoom(root) {
       view.scrollTop += rect.top + rect.height / 2 - at.y;
     };
     const rect = note.getBoundingClientRect();
-    animateZoom(Math.max(targetScale ?? scale, 1, fit * STEP), { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 },
+    const readableScale = Math.min(
+      Math.max(targetScale ?? scale, 1, fit * STEP),
+      scale * (view.clientWidth - EDGE * 2) / Math.max(1, rect.width),
+      scale * (view.clientHeight - EDGE * 2) / Math.max(1, rect.height),
+    );
+    animateZoom(readableScale, { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 },
       center(), bringToCenter);
   }
   function navigateNotes(note, direction) {
@@ -141,9 +145,9 @@ export function mountBoardZoom(root) {
     if (e.key === "+" || e.key === "=") step(STEP);
     else if (e.key === "-") step(1 / STEP);
     else if (e.key === "0") showOverview();
-    else if (isReading() && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
+    else if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
       lastTap = undefined;
-      navigateNotes(readingNote, e.key === "ArrowRight" ? 1 : -1);
+      if (isReading()) navigateNotes(readingNote, e.key === "ArrowRight" ? 1 : -1);
     }
     else return;
     e.preventDefault();
@@ -179,7 +183,7 @@ export function mountBoardZoom(root) {
     if (pointers.size === 2) {
       const other = [...pointers].find(([id]) => id !== e.pointerId)[1].latest;
       const before = distance(old, other);
-      if (before >= 1) zoomTo(scale * distance(next, other) / before, midpoint(old, other), midpoint(next, other));
+      if (before >= 1) zoomTo(scale * distance(next, other) / before);
       return;
     }
     if (item.swiping) return;
@@ -194,22 +198,14 @@ export function mountBoardZoom(root) {
         return;
       }
     }
-    if (!moved && distance(item.start, next) < 6) return;
-    if (!moved) {
+    if (!moved && distance(item.start, next) >= 10) {
       lastTap = undefined;
-      stopAnimation();
-      paint();
       moved = true;
-      view.setPointerCapture?.(e.pointerId);
     }
-    view.scrollLeft -= next.x - old.x;
-    view.scrollTop -= next.y - old.y;
-    view.classList.add("is-dragging");
   });
   function end(e) {
     if (!pointers.delete(e.pointerId)) return;
     if (moved) suppressClick = true;
-    if (!pointers.size) view.classList.remove("is-dragging");
   }
   on(view, "pointerup", e => {
     const item = pointers.get(e.pointerId);
