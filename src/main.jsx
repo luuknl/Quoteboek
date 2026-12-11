@@ -1,10 +1,10 @@
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { createClient } from "@supabase/supabase-js";
 import {
   BookOpen, Plus, Search, MapPin, LogIn,
-  LogOut, Trash2, X, ShieldCheck
+  LogOut, Trash2, X, ShieldCheck, Copy, Check, Shuffle
 } from "lucide-react";
 import "./style.css";
 import QuoteConfetti from "./QuoteConfetti.jsx";
@@ -43,6 +43,10 @@ function App() {
   const [quotes, setQuotes] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
+  const [highlightedId, setHighlightedId] = useState(null);
+  const [copyStatus, setCopyStatus] = useState(null);
+  const quoteNotes = useRef(new Map());
+
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState({
     location: "", quote: ""
@@ -157,6 +161,27 @@ function App() {
     const timeout = window.setTimeout(() => setConfetti(null), 1750);
     return () => window.clearTimeout(timeout);
   }, [confetti]);
+
+  function surpriseQuote() {
+    const alternatives = filtered.filter(quote => quote.id !== highlightedId);
+    const pool = alternatives.length ? alternatives : filtered;
+    if (!pool.length) return;
+    const picked = pool[Math.floor(Math.random() * pool.length)];
+    const note = quoteNotes.current.get(picked.id);
+    setHighlightedId(picked.id);
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    note?.scrollIntoView?.({ block: "nearest", behavior: reducedMotion ? "auto" : "smooth" });
+    note?.focus({ preventScroll: true });
+  }
+
+  async function copyQuote(quote) {
+    try {
+      await navigator.clipboard.writeText(quote.quote);
+      setCopyStatus({ id: quote.id, ok: true });
+    } catch {
+      setCopyStatus({ id: quote.id, ok: false });
+    }
+  }
 
   async function submitQuote(e) {
     e.preventDefault();
@@ -368,10 +393,13 @@ function App() {
 
       <main className="main">
         <section className="section-heading">
-          <h2>Alle quotes</h2>
-          <div className="count">
-            {quotes.length} {quotes.length === 1 ? "quote" : "quotes"}
+          <div className="board-heading">
+            <h2 id="board-title">Prikbord</h2>
+            <span className="count">{quotes.length} {quotes.length === 1 ? "quote" : "quotes"}</span>
           </div>
+          <button type="button" className="secondary-button surprise-button" disabled={loading || !filtered.length} onClick={surpriseQuote}>
+            <Shuffle size={16} aria-hidden="true" /> Verras me
+          </button>
         </section>
 
         <div className="toolbar">
@@ -413,10 +441,18 @@ function App() {
             </p>
           </div>
         ) : (
-          <div className="quote-grid">
+          <section className="quote-grid" aria-labelledby="board-title">
             {filtered.map(q => (
-              <article className="quote-card" key={q.id}>
-                <span className="quote-symbol" aria-hidden="true">“</span>
+              <article
+                className={q.id === highlightedId ? "quote-card quote-card-highlighted" : "quote-card"}
+                key={q.id}
+                tabIndex={-1}
+                ref={node => {
+                  if (node) quoteNotes.current.set(q.id, node);
+                  else quoteNotes.current.delete(q.id);
+                }}
+              >
+                <span className="note-pin" aria-hidden="true" />
                 <blockquote className="quote-text">{q.quote}</blockquote>
                 {q.location && (
                   <div className="quote-meta-location">
@@ -424,18 +460,29 @@ function App() {
                     <span>{q.location}</span>
                   </div>
                 )}
-                {isAdmin && (
-                  <button
-                    className="delete-button"
-                    onClick={() => deleteQuote(q.id)}
-                    title="Quote verwijderen"
-                  >
-                    <Trash2 size={15} /> Verwijderen
+                <div className="note-actions">
+                  <button type="button" className="copy-button" onClick={() => copyQuote(q)}>
+                    {copyStatus?.id === q.id && copyStatus.ok
+                      ? <><Check size={15} aria-hidden="true" /> Gekopieerd</>
+                      : <><Copy size={15} aria-hidden="true" /> Kopieer</>}
                   </button>
-                )}
+                  {isAdmin && (
+                    <button
+                      type="button"
+                      className="delete-button"
+                      onClick={() => deleteQuote(q.id)}
+                      title="Quote verwijderen"
+                    >
+                      <Trash2 size={15} aria-hidden="true" /> Verwijderen
+                    </button>
+                  )}
+                </div>
+                <div className="copy-status" role="status">
+                  {copyStatus?.id === q.id && (copyStatus.ok ? "Quote gekopieerd." : "Kopiëren lukt hier niet. Selecteer de tekst om hem te kopiëren.")}
+                </div>
               </article>
             ))}
-          </div>
+          </section>
         )}
       </main>
 
