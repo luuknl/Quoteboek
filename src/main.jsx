@@ -177,7 +177,7 @@ function App() {
         location: "", quote: ""
       });
       setShowForm(false);
-      setNotice("Je quote staat in het grote quote boek!");
+      setNotice("Je quote staat in het archief!");
       if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
         setConfetti(previous => ({ id: (previous?.id ?? 0) + 1 }));
       }
@@ -239,7 +239,7 @@ function App() {
         <div className="modal-backdrop">
           <form className="modal admin-modal login-paper" onSubmit={guestLogin}>
             <Pin className="login-pin" size={24} aria-hidden="true" />
-            <h2>Het grote quoteboek</h2>
+            <h2>Het grote quote archief</h2>
             <p className="modal-intro">
               Vul de toegangscode in om het boek te openen.
             </p>
@@ -260,7 +260,7 @@ function App() {
               disabled={guestBusy}
             >
               <LogIn size={17} />
-              {guestBusy ? "Even controleren…" : "Naar het quote boek"}
+              {guestBusy ? "Even controleren…" : "Naar het archief"}
             </button>
 
             {notice && <div className="notice">{notice}</div>}
@@ -333,7 +333,7 @@ function App() {
       <header className="hero">
         <div className="topline">
           <span className="brand">
-            <Pin size={18} aria-hidden="true" /> Quoteboek
+            <Pin size={18} aria-hidden="true" /> Quote archief
           </span>
 
           <div className="top-actions">
@@ -352,7 +352,7 @@ function App() {
         </div>
 
         <div className="hero-content">
-          <h1>Het grote quoteboek<span aria-hidden="true">.</span></h1>
+          <h1>Het grote quote archief<span aria-hidden="true">.</span></h1>
           <p>Voor uitspraken die je wilt bewaren.</p>
         </div>
       </header>
@@ -374,7 +374,7 @@ function App() {
             <input
               value={search}
               onChange={e => setSearch(e.target.value)}
-              placeholder="Zoek in het quoteboek…"
+              placeholder="Zoek in het archief…"
               aria-label="Zoek op quote of locatie"
             />
           </div>
@@ -447,7 +447,7 @@ function App() {
 
       <footer>
         <Pin size={17} />
-        <span>Het grote quoteboek</span>
+        <span>Het grote quote archief</span>
       </footer>
 
       {showForm && (
