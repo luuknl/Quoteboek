@@ -160,36 +160,25 @@ export function mountBoardZoom(root) {
   on(view, "pointerdown", e => {
     if (e.button !== 0 || (e.pointerType === "mouse" && interactive(e))) return;
     if (!pointers.size) { moved = false; suppressClick = false; }
-    if (pointers.size >= 2) return;
     const p = point(e);
     const swipeFrom = !pointers.size && e.pointerType === "touch" && !interactive(e) && isReading()
       ? readingNote
       : null;
-    pointers.set(e.pointerId, { start: p, latest: p, swipeFrom });
-    if (pointers.size === 2) {
+    pointers.set(e.pointerId, { start: p, swipeFrom });
+    // Multi-touch is not a board gesture, even if a swipe already started.
+    if (pointers.size > 1) {
       lastTap = undefined;
-      stopAnimation();
-      paint();
       moved = true;
-      for (const [id, item] of pointers) {
+      for (const item of pointers.values()) {
         item.swipeFrom = null;
         item.swiping = false;
-        view.setPointerCapture?.(id);
       }
     }
   });
   on(view, "pointermove", e => {
     const item = pointers.get(e.pointerId);
-    if (!item) return;
-    const old = item.latest, next = point(e);
-    item.latest = next;
-    if (pointers.size === 2) {
-      const other = [...pointers].find(([id]) => id !== e.pointerId)[1].latest;
-      const before = distance(old, other);
-      if (before >= 1) zoomTo(scale * distance(next, other) / before);
-      return;
-    }
-    if (item.swiping) return;
+    if (!item || pointers.size !== 1 || item.swiping) return;
+    const next = point(e);
     if (!moved && item.swipeFrom) {
       const dx = Math.abs(next.x - item.start.x);
       const dy = Math.abs(next.y - item.start.y);
