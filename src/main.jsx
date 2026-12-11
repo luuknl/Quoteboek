@@ -4,7 +4,7 @@ import { createRoot } from "react-dom/client";
 import { createClient } from "@supabase/supabase-js";
 import {
   BookOpen, Plus, Search, MapPin, LogIn,
-  LogOut, Trash2, X, Quote as QuoteIcon, ShieldCheck
+  LogOut, Trash2, X, ShieldCheck
 } from "lucide-react";
 import "./style.css";
 import QuoteConfetti from "./QuoteConfetti.jsx";
@@ -224,10 +224,9 @@ function App() {
     <div className="app-shell">
         <div className="modal-backdrop">
           <form className="modal admin-modal" onSubmit={guestLogin}>
-            <div className="eyebrow dark">WELKOM BIJ</div>
             <h2>Het grote quote boek</h2>
             <p className="modal-intro">
-              Vul de gezamenlijke toegangscode in om het quote boek te bekijken.
+              Vul de toegangscode in om het boek te openen.
             </p>
 
             <label>
@@ -251,16 +250,12 @@ function App() {
 
             {notice && <div className="notice">{notice}</div>}
 
-            <p className="privacy-note">
-              Alleen mensen met de toegangscode kunnen naar binnen.
-            </p>
-
             <button
               type="button"
               className="secondary-button"
               onClick={() => setShowAdmin(true)}
             >
-              <ShieldCheck size={16} /> Beheerder login
+              <ShieldCheck size={16} /> Inloggen als beheerder
             </button>
           </form>
         </div>
@@ -276,13 +271,13 @@ function App() {
               <button
                 type="button"
                 className="close"
+                aria-label="Sluiten"
                 onClick={() => setShowAdmin(false)}
               >
                 <X />
               </button>
 
-              <div className="eyebrow dark">BESCHERMD GEDEELTE</div>
-              <h2>Admin login</h2>
+              <h2>Inloggen als beheerder</h2>
 
               <label>
                 E-mailadres
@@ -323,7 +318,7 @@ function App() {
       <header className="hero">
         <div className="topline">
           <span className="brand">
-            <BookOpen size={19} /> HET GROTE QUOTE BOEK
+            <BookOpen size={18} aria-hidden="true" /> Quoteboek
           </span>
 
           <button
@@ -339,30 +334,14 @@ function App() {
         </div>
 
         <div className="hero-content">
-          <div className="eyebrow">
-            EEN VERZAMELING VAN ONVERGETELIJKE MOMENTEN
-          </div>
-          <h1>Het grote<br /><em>quote boek.</em></h1>
-          <p>Iedere uitspraak verdient een plekje.</p>
-          <button
-            className="primary-button"
-            onClick={() => setShowForm(true)}
-          >
-            <Plus size={18} /> Voeg een quote toe
-          </button>
-        </div>
-
-        <div className="hero-mark">
-          <QuoteIcon size={170} strokeWidth={0.7} />
+          <h1>Het grote <em>quote boek</em></h1>
+          <p>Dingen die echt gezegd zijn.</p>
         </div>
       </header>
 
       <main className="main">
         <section className="section-heading">
-          <div>
-            <div className="eyebrow dark">DE VERZAMELING</div>
-            <h2>Alle quotes</h2>
-          </div>
+          <h2>Alle quotes</h2>
           <div className="count">
             {quotes.length} {quotes.length === 1 ? "quote" : "quotes"}
           </div>
@@ -370,16 +349,17 @@ function App() {
 
         <div className="toolbar">
           <div className="searchbox">
-            <Search size={18} />
+            <Search size={18} aria-hidden="true" />
             <input
               value={search}
               onChange={e => setSearch(e.target.value)}
-              placeholder="Zoek op quote, beschrijving of locatie…"
+              placeholder="Zoek in het quoteboek…"
+              aria-label="Zoek op quote, beschrijving of locatie"
             />
           </div>
 
           <button
-            className="secondary-button"
+            className="primary-button"
             onClick={() => setShowForm(true)}
           >
             <Plus size={17} /> Nieuwe quote
@@ -389,7 +369,7 @@ function App() {
         {notice && (
           <div className="notice">
             {notice}
-            <button onClick={() => setNotice("")}><X size={15} /></button>
+            <button aria-label="Melding sluiten" onClick={() => setNotice("")}><X size={15} /></button>
           </div>
         )}
 
@@ -408,34 +388,26 @@ function App() {
         ) : (
           <div className="quote-grid">
             {filtered.map(q => (
-             <article className="quote-card" key={q.id}>
-  <div className="quote-symbol">“</div>
-
-  <div className="quote-heading">
-    <p className="quote-text">{q.quote}</p>
-  </div>
-
-  {q.description && (
-    <p className="description">{q.description}</p>
-  )}
-
-  {q.location && (
-    <div className="quote-meta-location">
-      <MapPin size={14} />
-      <span>{q.location}</span>
-    </div>
-  )}
-
-  {isAdmin && (
-    <button
-      className="delete-button"
-      onClick={() => deleteQuote(q.id)}
-      title="Quote verwijderen"
-    >
-      <Trash2 size={15} /> Verwijderen
-    </button>
-  )}
-</article>
+              <article className="quote-card" key={q.id}>
+                <span className="quote-symbol" aria-hidden="true">“</span>
+                <blockquote className="quote-text">{q.quote}</blockquote>
+                {q.description && <p className="description">{q.description}</p>}
+                {q.location && (
+                  <div className="quote-meta-location">
+                    <MapPin size={14} aria-hidden="true" />
+                    <span>{q.location}</span>
+                  </div>
+                )}
+                {isAdmin && (
+                  <button
+                    className="delete-button"
+                    onClick={() => deleteQuote(q.id)}
+                    title="Quote verwijderen"
+                  >
+                    <Trash2 size={15} /> Verwijderen
+                  </button>
+                )}
+              </article>
             ))}
           </div>
         )}
@@ -445,7 +417,7 @@ function App() {
         <BookOpen size={17} />
         <span>Het grote quote boek</span>
         <span className="footer-note">
-          Samen bewaren we de mooiste uitspraken.
+          Uit de notities.
         </span>
       </footer>
 
@@ -460,14 +432,12 @@ function App() {
             <button
               type="button"
               className="close"
+                aria-label="Sluiten"
               onClick={() => setShowForm(false)}
             >
               <X />
             </button>
 
-            <div className="eyebrow dark">
-              VOEG IETS TOE AAN DE VERZAMELING
-            </div>
             <h2>Nieuwe quote</h2>
 
             <label>
@@ -525,13 +495,13 @@ function App() {
             <button
               type="button"
               className="close"
+                aria-label="Sluiten"
               onClick={() => setShowAdmin(false)}
             >
               <X />
             </button>
 
-            <div className="eyebrow dark">BESCHERMD GEDEELTE</div>
-            <h2>Admin login</h2>
+            <h2>Inloggen als beheerder</h2>
             <p className="modal-intro">
               Log in met het beheerdersaccount om quotes te kunnen verwijderen.
             </p>
