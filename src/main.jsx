@@ -3,7 +3,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { createClient } from "@supabase/supabase-js";
 import {
-  BookOpen, Plus, Search, MapPin, LogIn,
+  Pin, Plus, Search, MapPin, LogIn,
   LogOut, Trash2, X, ShieldCheck, Copy, Check, Shuffle
 } from "lucide-react";
 import "./style.css";
@@ -17,29 +17,7 @@ const GUEST_EMAIL = "gast@hetgrotequoteboek.nl";
 
 
 
-function ThemePicker({ theme, setTheme }) {
-  return (
-    <div className="theme-picker" role="group" aria-label="Weergave">
-      <button type="button" aria-pressed={theme === "light"} onClick={() => setTheme("light")}>Licht</button>
-      <button type="button" aria-pressed={theme === "dark"} onClick={() => setTheme("dark")}>Donker</button>
-    </div>
-  );
-}
-
 function App() {
-  const [theme, setTheme] = useState(() =>
-    document.documentElement.dataset.theme === "dark" ? "dark" : "light"
-  );
-
-  useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-    const browserColor = document.querySelector('meta[name="theme-color"]');
-    if (browserColor) browserColor.content = theme === "dark" ? "#141622" : "#f6f7fb";
-    try {
-      localStorage.setItem("quoteboek-theme", theme);
-    } catch {}
-  }, [theme]);
-
   const [quotes, setQuotes] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
@@ -269,10 +247,8 @@ function App() {
     return (
     <div className="app-shell">
         <div className="modal-backdrop">
-          <form className="modal admin-modal" onSubmit={guestLogin}>
-            <div className="login-theme">
-              <ThemePicker theme={theme} setTheme={setTheme} />
-            </div>
+          <form className="modal admin-modal login-paper" onSubmit={guestLogin}>
+            <Pin className="login-pin" size={24} aria-hidden="true" />
             <h2>Het grote quoteboek</h2>
             <p className="modal-intro">
               Vul de toegangscode in om het boek te openen.
@@ -367,11 +343,11 @@ function App() {
       <header className="hero">
         <div className="topline">
           <span className="brand">
-            <BookOpen size={18} aria-hidden="true" /> Quoteboek
+            <Pin size={18} aria-hidden="true" /> Quoteboek
           </span>
 
           <div className="top-actions">
-            <ThemePicker theme={theme} setTheme={setTheme} />
+
             <button
               className="admin-link"
               onClick={() => isAdmin ? logout() : setShowAdmin(true)}
@@ -432,7 +408,7 @@ function App() {
           <div className="empty">Quotes worden geladen…</div>
         ) : filtered.length === 0 ? (
           <div className="empty">
-            <BookOpen size={30} />
+            <Pin size={30} />
             <h3>{search ? "Geen resultaten gevonden" : "Het boek is nog leeg"}</h3>
             <p>
               {search
@@ -487,8 +463,8 @@ function App() {
       </main>
 
       <footer>
-        <BookOpen size={17} />
-        <span>Het grote quote boek</span>
+        <Pin size={17} />
+        <span>Het grote quoteboek</span>
       </footer>
 
       {showForm && (
