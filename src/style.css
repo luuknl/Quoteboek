@@ -169,22 +169,6 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 }
 .note-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 12px; }
 .note-actions .delete-button { margin-top: 0; }
-.copy-button {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 44px;
-  padding: 4px 8px;
-  border: 0;
-  border-radius: 5px;
-  color: var(--muted);
-  background: transparent;
-  font-size: .84rem;
-  font-weight: 650;
-}
-.copy-button:hover { color: var(--accent); text-decoration: underline; }
-.copy-status { color: var(--muted); font-size: .8rem; }
-.copy-status:empty { display: none; }
 .quote-text { margin: 0; font: 650 clamp(1.12rem, 2.5vw, 1.35rem)/1.4 var(--ui); letter-spacing: -.02em; white-space: pre-wrap; }
 .quote-meta-location { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: .84rem; margin-top: 13px; }
 .quote-meta-location svg { flex: none; }
@@ -322,6 +306,9 @@ footer svg { color: var(--accent); }
 .board-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
 .board-tools p { margin: 0; color: var(--muted); font-size: .88rem; }
 .board-tools .secondary-button { min-width: 44px; background: var(--surface); }
+.board-tools-actions { display: flex; align-items: center; gap: 10px; }
+.board-position { color: var(--muted); font-size: .88rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.board-position:empty { display: none; }
 .main:has(.zoom-board) { max-width: 1280px; }
 @media (min-width: 1040px) {
   .main:has(.zoom-board) { width: calc(100% - 56px); }
@@ -335,7 +322,7 @@ footer svg { color: var(--accent); }
 .board-frame .quote-grid { position: absolute; inset: 0 auto auto 0; width: 1240px; min-height: 720px; align-content: start; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 34px; gap: 28px; border-width: 18px; transform-origin: top left; transform: scale(var(--board-zoom, 1)); }
 .board-frame .quote-card { align-self: start; padding-inline: 16px; }
 .board-frame .quote-card { transition: filter 180ms ease-out, opacity 180ms ease-out; }
-.has-reading-note .quote-card:not(.reading-note):not(:has(button:focus-visible, a:focus-visible)) {
+.has-reading-note .quote-card:not([data-reading-note]):not(:has(button:focus-visible, a:focus-visible)) {
   filter: blur(1.25px);
   opacity: .76;
 }

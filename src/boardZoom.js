@@ -9,6 +9,7 @@ const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
 export function mountBoardZoom(root) {
   const view = root.querySelector(".board-viewport");
+  const position = root.querySelector(".board-position");
   const frame = root.querySelector(".board-frame");
   const board = root.querySelector(".quote-grid");
   const home = root.querySelector("[data-zoom='home']");
@@ -19,11 +20,19 @@ export function mountBoardZoom(root) {
   let animation = 0, targetScale, lastTap, readingNote;
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
+  function updatePosition() {
+    const notes = board.querySelectorAll(".quote-card");
+    const index = readingNote ? Array.prototype.indexOf.call(notes, readingNote) : -1;
+    const label = index < 0 ? "" : `${index + 1} van ${notes.length}`;
+    if (position.textContent !== label) position.textContent = label;
+  }
+
   function setReadingNote(note) {
-    readingNote?.classList.remove("reading-note");
+    readingNote?.removeAttribute("data-reading-note");
     readingNote = note;
-    readingNote?.classList.add("reading-note");
+    readingNote?.setAttribute("data-reading-note", "");
     root.classList.toggle("has-reading-note", Boolean(note));
+    updatePosition();
   }
 
   function paint() {
@@ -243,7 +252,7 @@ export function mountBoardZoom(root) {
       lastTap = undefined;
       reset();
       showReadableStart();
-    }
+    } else updatePosition();
   });
   notesObserver.observe(board, { childList: true });
   reset();

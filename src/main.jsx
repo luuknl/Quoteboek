@@ -4,7 +4,7 @@ import { createRoot } from "react-dom/client";
 import { createClient } from "@supabase/supabase-js";
 import {
   Pin, Plus, Search, MapPin, LogIn,
-  LogOut, Trash2, X, ShieldCheck, Copy, Check, Shuffle
+  LogOut, Trash2, X, ShieldCheck, Shuffle
 } from "lucide-react";
 import "./style.css";
 import QuoteConfetti from "./QuoteConfetti.jsx";
@@ -23,7 +23,6 @@ function App() {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [highlightedId, setHighlightedId] = useState(null);
-  const [copyStatus, setCopyStatus] = useState(null);
   const quoteNotes = useRef(new Map());
 
   const [showForm, setShowForm] = useState(false);
@@ -150,15 +149,6 @@ function App() {
     setHighlightedId(picked.id);
     note?.closest(".zoom-board")?.dispatchEvent(new CustomEvent("pinboard:read-note", { detail: note }));
     note?.focus({ preventScroll: true });
-  }
-
-  async function copyQuote(quote) {
-    try {
-      await navigator.clipboard.writeText(quote.quote);
-      setCopyStatus({ id: quote.id, ok: true });
-    } catch {
-      setCopyStatus({ id: quote.id, ok: false });
-    }
   }
 
   async function submitQuote(e) {
@@ -436,13 +426,8 @@ function App() {
                     <span>{q.location}</span>
                   </div>
                 )}
-                <div className="note-actions">
-                  <button type="button" className="copy-button" onClick={() => copyQuote(q)}>
-                    {copyStatus?.id === q.id && copyStatus.ok
-                      ? <><Check size={15} aria-hidden="true" /> Gekopieerd</>
-                      : <><Copy size={15} aria-hidden="true" /> Kopieer</>}
-                  </button>
-                  {isAdmin && (
+                {isAdmin && (
+                  <div className="note-actions">
                     <button
                       type="button"
                       className="delete-button"
@@ -451,11 +436,8 @@ function App() {
                     >
                       <Trash2 size={15} aria-hidden="true" /> Verwijderen
                     </button>
-                  )}
-                </div>
-                <div className="copy-status" role="status">
-                  {copyStatus?.id === q.id && (copyStatus.ok ? "Quote gekopieerd." : "Kopiëren lukt hier niet. Selecteer de tekst om hem te kopiëren.")}
-                </div>
+                  </div>
+                )}
               </article>
             ))}
           </ZoomBoard>
