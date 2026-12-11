@@ -8,13 +8,14 @@
   --accent-hover: #402b98;
   --accent-ink: #fff;
   --modal-overlay: #14152e80;
-  --board: #edebf6;
-  --board-dot: #c4bfd9;
-  --note-1: #fff1bd;
-  --note-2: #ece5ff;
-  --note-3: #dcf4e7;
-  --note-4: #f9e3eb;
-  --pin-color: #7256cb;
+  --board: #b28659;
+  --board-edge: #805234;
+  --board-wood: #986139;
+  --board-fleck: #56310952;
+  --note-1: #fff0bd;
+  --note-2: #f4e9d3;
+  --note-3: #e4ead6;
+  --note-4: #f3dece;
   color-scheme: light;
   --ui: system-ui, -apple-system, "Segoe UI", sans-serif;
   font: 16px/1.5 var(--ui);
@@ -33,13 +34,14 @@
   --accent-hover: #c5b6ff;
   --accent-ink: #20143f;
   --modal-overlay: #080910b3;
-  --board: #202338;
-  --board-dot: #434764;
-  --note-1: #3a3123;
-  --note-2: #352b4b;
-  --note-3: #243d35;
-  --note-4: #3f2a38;
-  --pin-color: #b4a1ff;
+  --board: #6b4a35;
+  --board-edge: #4a2d20;
+  --board-wood: #73482f;
+  --board-fleck: #2a170e60;
+  --note-1: #3f3327;
+  --note-2: #3a3027;
+  --note-3: #34372d;
+  --note-4: #41302b;
   color-scheme: dark;
 }
 
@@ -156,37 +158,47 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: start;
-  gap: clamp(14px, 2.5vw, 25px);
-  padding: clamp(14px, 3vw, 29px);
-  border: 1px solid var(--border);
-  border-radius: 17px;
-  background: radial-gradient(circle, var(--board-dot) 1px, transparent 1.15px) 0 0 / 16px 16px, var(--board);
+  gap: clamp(18px, 3vw, 32px);
+  padding: clamp(16px, 3.2vw, 37px);
+  border: clamp(9px, 1.8vw, 20px) solid transparent;
+  border-radius: 5px;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='174' height='174'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.56' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Cpath fill='%23765331' opacity='.46' d='M0 0h174v174H0z' filter='url(%23grain)'/%3E%3C/svg%3E") repeat padding-box,
+    radial-gradient(ellipse at 63% 25%, var(--board-fleck) 0 1px, transparent 1.9px) 0 0 / 13px 17px padding-box,
+    radial-gradient(ellipse at 23% 60%, #ead3af60 0 1.4px, transparent 2.2px) 0 0 / 19px 11px padding-box,
+    linear-gradient(var(--board), var(--board)) padding-box,
+    repeating-linear-gradient(3deg, #220d0025 0 1px, transparent 2px 6px, #ffd8a329 8px, transparent 13px) border-box,
+    conic-gradient(from 45deg, var(--board-edge) 0 25%, var(--board-wood) 0 50%, var(--board-edge) 0 75%, var(--board-wood) 0) border-box;
+  box-shadow: inset 0 2px 9px #2412047a, 0 1px 1px #32170470, 0 7px 17px #351d161f;
 }
 .quote-card {
   --note-paper: var(--note-1);
+  --note-angle: -1.3deg;
+  --pin-color: #a63d2b;
   position: relative;
   min-height: 152px;
   padding: 37px clamp(16px, 3vw, 25px) 12px;
-  border: 1px solid var(--border);
-  border-radius: 4px 4px 9px 5px;
-  background: var(--note-paper);
-  box-shadow: 0 4px 8px #15132419;
+  border: 1px solid #55321632;
+  border-radius: 1px 2px 3px 1px;
+  background: linear-gradient(160deg, #fff8df18, transparent 60%, #51300c10), var(--note-paper);
+  box-shadow: 1px 3px 4px #31201138, 2px 8px 11px -4px #2c160e62;
+  transform: rotate(var(--note-angle));
   overflow-wrap: anywhere;
   scroll-margin-block: 18px;
 }
-.quote-card:nth-child(4n + 2) { --note-paper: var(--note-2); }
-.quote-card:nth-child(4n + 3) { --note-paper: var(--note-3); }
-.quote-card:nth-child(4n + 4) { --note-paper: var(--note-4); }
+.quote-card:nth-child(4n + 2) { --note-paper: var(--note-2); --note-angle: 1.2deg; --pin-color: #35685a; }
+.quote-card:nth-child(4n + 3) { --note-paper: var(--note-3); --note-angle: .7deg; --pin-color: #a77323; }
+.quote-card:nth-child(4n + 4) { --note-paper: var(--note-4); --note-angle: -.85deg; --pin-color: #345b7a; }
 .quote-card-highlighted { outline: 2px solid var(--accent); outline-offset: 3px; }
 .note-pin {
   position: absolute;
   top: 11px;
-  left: calc(50% - 5px);
-  width: 10px;
-  height: 10px;
+  left: calc(50% - 6px);
+  width: 12px;
+  height: 12px;
   border-radius: 50%;
-  background: var(--pin-color);
-  box-shadow: inset 1px 1px 1px #ffffff75, 1px 2px 3px #1c143c50;
+  background: radial-gradient(circle at 34% 28%, #fff8d86e, transparent 42%, #1a09085c 92%), var(--pin-color);
+  box-shadow: 0 1px 0 #382315, 2px 3px 4px #27120666;
 }
 .note-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 12px; }
 .note-actions .delete-button { margin-top: 0; }
