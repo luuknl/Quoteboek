@@ -38,10 +38,6 @@
   --board-edge: #4a2d20;
   --board-wood: #73482f;
   --board-fleck: #2a170e60;
-  --note-1: #3f3327;
-  --note-2: #3a3027;
-  --note-3: #34372d;
-  --note-4: #41302b;
   color-scheme: dark;
 }
 
@@ -222,6 +218,27 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 .quote-meta-location { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: .84rem; margin-top: 13px; }
 .quote-meta-location svg { flex: none; }
 .delete-button { margin-top: 15px; min-height: 36px; font-size: .82rem; }
+
+/* Keep the paper and its text identical in both themes. */
+.quote-card {
+  --note-ink: #191b2a;
+  --note-muted: #51556b;
+  --note-accent: #5138b8;
+  color: var(--note-ink);
+  color-scheme: light;
+}
+.quote-card .quote-meta-location, .quote-card .copy-button, .quote-card .copy-status {
+  color: var(--note-muted);
+}
+.quote-card .copy-button:hover, .quote-card .delete-button {
+  color: var(--note-accent);
+}
+.quote-card .delete-button {
+  border-color: var(--note-accent);
+}
+.quote-card .delete-button:hover {
+  background: #191b2a0a;
+}
 
 .empty { padding: clamp(24px, 6vw, 60px) 20px; border-block: 1px solid var(--border); color: var(--muted); }
 .empty svg { color: var(--accent); margin-bottom: 10px; }
