@@ -1,0 +1,127 @@
+const EDGE = 12;
+const MAX_ZOOM = 2;
+const STEP = 1.3;
+const midpoint = (a, b) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
+const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+
+export function mountBoardZoom(root) {
+  const view = root.querySelector(".board-viewport");
+  const frame = root.querySelector(".board-frame");
+  const board = root.querySelector(".quote-grid");
+  const out = root.querySelector("[data-zoom='out']");
+  const plus = root.querySelector("[data-zoom='in']");
+  const home = root.querySelector("[data-zoom='home']");
+  const level = root.querySelector(".board-zoom-level");
+  const listeners = new AbortController();
+  const pointers = new Map();
+  let scale = 1, fit = 1, overview = true, moved = false, suppressClick = false;
+
+  function paint() {
+    frame.style.width = Math.ceil(board.offsetWidth * scale) + "px";
+    frame.style.height = Math.ceil(board.offsetHeight * scale) + "px";
+    frame.style.setProperty("--board-zoom", scale);
+    level.textContent = Math.round(scale * 100) + "%";
+    out.disabled = scale <= fit + .001;
+    plus.disabled = scale >= MAX_ZOOM - .001;
+  }
+  function resize() {
+    fit = Math.max(.04, Math.min(1, (view.clientWidth - EDGE * 2) / board.offsetWidth,
+      (view.clientHeight - EDGE * 2) / board.offsetHeight));
+    scale = overview ? fit : Math.max(fit, scale);
+    paint();
+  }
+  function center() {
+    const rect = view.getBoundingClientRect();
+    return { x: rect.left + view.clientWidth / 2, y: rect.top + view.clientHeight / 2 };
+  }
+  function zoomTo(value, from = center(), to = from) {
+    const before = frame.getBoundingClientRect();
+    const x = (from.x - before.left) / scale;
+    const y = (from.y - before.top) / scale;
+    scale = Math.min(MAX_ZOOM, Math.max(fit, value));
+    overview = scale <= fit + .001;
+    paint();
+    const after = frame.getBoundingClientRect();
+    view.scrollLeft += after.left + x * scale - to.x;
+    view.scrollTop += after.top + y * scale - to.y;
+  }
+  function reset() {
+    overview = true;
+    resize();
+    view.scrollTo(0, 0);
+  }
+  function read(note) {
+    if (!note || !board.contains(note)) return;
+    if (scale < 1) {
+      const rect = note.getBoundingClientRect();
+      zoomTo(1, { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 }, center());
+    }
+    const rect = note.getBoundingClientRect();
+    const at = center();
+    view.scrollLeft += rect.left + rect.width / 2 - at.x;
+    view.scrollTop += rect.top + rect.height / 2 - at.y;
+  }
+  const opts = { signal: listeners.signal };
+  const on = (el, event, fn, options = {}) => el.addEventListener(event, fn, { ...opts, ...options });
+  on(plus, "click", () => zoomTo(scale * STEP));
+  on(out, "click", () => zoomTo(scale / STEP));
+  on(home, "click", reset);
+  on(root, "pinboard:read-note", e => read(e.detail));
+  on(view, "keydown", e => {
+    if (e.target !== view || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === "+" || e.key === "=") zoomTo(scale * STEP);
+    else if (e.key === "-") zoomTo(scale / STEP);
+    else if (e.key === "0") reset();
+    else return;
+    e.preventDefault();
+  });
+  const point = e => ({ x: e.clientX, y: e.clientY });
+  const interactive = e => e.target.closest("button, a, input, select, textarea");
+  on(view, "pointerdown", e => {
+    if (e.button !== 0 || (e.pointerType === "mouse" && interactive(e))) return;
+    if (!pointers.size) { moved = false; suppressClick = false; }
+    if (pointers.size >= 2) return;
+    const p = point(e);
+    pointers.set(e.pointerId, { start: p, latest: p });
+    if (pointers.size === 2) {
+      moved = true;
+      for (const id of pointers.keys()) view.setPointerCapture?.(id);
+    }
+  });
+  on(view, "pointermove", e => {
+    const item = pointers.get(e.pointerId);
+    if (!item) return;
+    const old = item.latest, next = point(e);
+    item.latest = next;
+    if (pointers.size === 2) {
+      const other = [...pointers].find(([id]) => id !== e.pointerId)[1].latest;
+      const before = distance(old, other);
+      if (before >= 1) zoomTo(scale * distance(next, other) / before, midpoint(old, other), midpoint(next, other));
+      return;
+    }
+    if (!moved && distance(item.start, next) < 6) return;
+    if (!moved) { moved = true; view.setPointerCapture?.(e.pointerId); }
+    view.scrollLeft -= next.x - old.x;
+    view.scrollTop -= next.y - old.y;
+    view.classList.add("is-dragging");
+  });
+  function end(e) {
+    if (!pointers.delete(e.pointerId)) return;
+    if (moved) suppressClick = true;
+    if (!pointers.size) view.classList.remove("is-dragging");
+  }
+  on(view, "pointerup", end);
+  on(view, "pointercancel", end);
+  on(view, "lostpointercapture", end);
+  on(view, "pointerleave", e => { if (!view.hasPointerCapture?.(e.pointerId) && e.pointerType === "mouse") end(e); });
+  on(view, "click", e => {
+    if (suppressClick && e.detail !== 0) { e.preventDefault(); e.stopPropagation(); return; }
+    if (scale >= .75 || interactive(e)) return;
+    read(e.target.closest(".quote-card"));
+  }, { capture: true });
+  const observer = new ResizeObserver(resize);
+  observer.observe(view);
+  observer.observe(board);
+  reset();
+  return () => { observer.disconnect(); listeners.abort(); };
+}

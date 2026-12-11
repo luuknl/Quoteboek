@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import "./style.css";
 import QuoteConfetti from "./QuoteConfetti.jsx";
+import ZoomBoard from "./ZoomBoard.jsx";
 
 const url = import.meta.env.VITE_SUPABASE_URL;
 const key = import.meta.env.VITE_SUPABASE_ANON_KEY;
@@ -147,8 +148,7 @@ function App() {
     const picked = pool[Math.floor(Math.random() * pool.length)];
     const note = quoteNotes.current.get(picked.id);
     setHighlightedId(picked.id);
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    note?.scrollIntoView?.({ block: "nearest", behavior: reducedMotion ? "auto" : "smooth" });
+    note?.closest(".zoom-board")?.dispatchEvent(new CustomEvent("pinboard:read-note", { detail: note }));
     note?.focus({ preventScroll: true });
   }
 
@@ -417,7 +417,7 @@ function App() {
             </p>
           </div>
         ) : (
-          <section className="quote-grid" aria-labelledby="board-title">
+          <ZoomBoard>
             {filtered.map(q => (
               <article
                 className={q.id === highlightedId ? "quote-card quote-card-highlighted" : "quote-card"}
@@ -458,7 +458,7 @@ function App() {
                 </div>
               </article>
             ))}
-          </section>
+          </ZoomBoard>
         )}
       </main>
 
