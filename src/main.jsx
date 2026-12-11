@@ -17,7 +17,29 @@ const GUEST_EMAIL = "gast@hetgrotequoteboek.nl";
 
 
 
+function ThemePicker({ theme, setTheme }) {
+  return (
+    <div className="theme-picker" role="group" aria-label="Weergave">
+      <button type="button" aria-pressed={theme === "light"} onClick={() => setTheme("light")}>Licht</button>
+      <button type="button" aria-pressed={theme === "dark"} onClick={() => setTheme("dark")}>Donker</button>
+    </div>
+  );
+}
+
 function App() {
+  const [theme, setTheme] = useState(() =>
+    document.documentElement.dataset.theme === "dark" ? "dark" : "light"
+  );
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    const browserColor = document.querySelector('meta[name="theme-color"]');
+    if (browserColor) browserColor.content = theme === "dark" ? "#141622" : "#f6f7fb";
+    try {
+      localStorage.setItem("quoteboek-theme", theme);
+    } catch {}
+  }, [theme]);
+
   const [quotes, setQuotes] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
@@ -224,6 +246,9 @@ function App() {
     <div className="app-shell">
         <div className="modal-backdrop">
           <form className="modal admin-modal" onSubmit={guestLogin}>
+            <div className="login-theme">
+              <ThemePicker theme={theme} setTheme={setTheme} />
+            </div>
             <h2>Het grote quoteboek</h2>
             <p className="modal-intro">
               Vul de toegangscode in om het boek te openen.
@@ -321,16 +346,19 @@ function App() {
             <BookOpen size={18} aria-hidden="true" /> Quoteboek
           </span>
 
-          <button
-            className="admin-link"
-            onClick={() => isAdmin ? logout() : setShowAdmin(true)}
-          >
-            {isAdmin ? (
-              <><LogOut size={16} /> Uitloggen admin</>
-            ) : (
-              <><ShieldCheck size={16} /> Admin</>
-            )}
-          </button>
+          <div className="top-actions">
+            <ThemePicker theme={theme} setTheme={setTheme} />
+            <button
+              className="admin-link"
+              onClick={() => isAdmin ? logout() : setShowAdmin(true)}
+            >
+              {isAdmin ? (
+                <><LogOut size={16} aria-hidden="true" /> Uitloggen</>
+              ) : (
+                <><ShieldCheck size={16} aria-hidden="true" /> Admin</>
+              )}
+            </button>
+          </div>
         </div>
 
         <div className="hero-content">

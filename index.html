@@ -4,6 +4,14 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#f6f7fb" />
+    <script>
+      try {
+        if (localStorage.getItem("quoteboek-theme") === "dark") {
+          document.documentElement.dataset.theme = "dark";
+          document.querySelector('meta[name="theme-color"]').content = "#141622";
+        }
+      } catch {}
+    </script>
     <meta name="description" content="Verzamel en ontdek bijzondere, grappige en onvergetelijke uitspraken." />
     <title>Het grote quoteboek</title>
   </head>
