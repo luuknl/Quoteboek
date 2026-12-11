@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import "./style.css";
 import { topQuotes } from "./topQuotes.js";
+import { monthKey } from "./quoteFilters.js";
 import ZoomBoard from "./ZoomBoard.jsx";
 import QuoteReactions, { useQuoteReactions } from "./QuoteReactions.jsx";
 
@@ -23,6 +24,8 @@ function App() {
   const [quotes, setQuotes] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
+  const [myLikes, setMyLikes] = useState(false);
+  const [thisMonth, setThisMonth] = useState(false);
   const [highlightedId, setHighlightedId] = useState(null);
   const quoteNotes = useRef(new Map());
 
@@ -76,7 +79,7 @@ function App() {
 
     const { data, error } = await supabase
       .from("quotes")
-      .select("id, location, quote")
+      .select("id, location, quote, created_at")
       .order("created_at", { ascending: false });
 
     if (error) {
@@ -127,17 +130,21 @@ function App() {
     }
   }
 
+  const currentMonth = monthKey(Date.now());
   const filtered = useMemo(() => {
     const term = search.trim().toLowerCase();
-
-    if (!term) return quotes;
-
     return quotes.filter(q =>
-      [q.location, q.quote].some(
-        v => (v || "").toLowerCase().includes(term)
-      )
+      (!myLikes || reactions.summary[q.id]?.liked === true) &&
+      (!thisMonth || monthKey(q.created_at) === currentMonth) &&
+      (!term || [q.location, q.quote].some(v => (v || "").toLowerCase().includes(term)))
     );
-  }, [quotes, search]);
+  }, [quotes, search, myLikes, thisMonth, currentMonth, reactions.summary]);
+
+  function clearQuoteFilters() {
+    setSearch("");
+    setMyLikes(false);
+    setThisMonth(false);
+  }
 
   const leaders = useMemo(() => topQuotes(quotes, id => reactions.summary[id]?.likes),
     [quotes, reactions.summary]);
@@ -161,7 +168,7 @@ function App() {
 
   function openRankedNote(id) {
     topDialog.current?.close();
-    setSearch("");
+    clearQuoteFilters();
     setPendingNote(id);
   }
 
@@ -186,7 +193,7 @@ function App() {
       person: "Anoniem",
       location: form.location.trim() || null,
       quote: form.quote.trim()
-    }).select("id, location, quote").single();
+    }).select("id, location, quote, created_at").single();
 
     setSaving(false);
 
@@ -199,7 +206,7 @@ function App() {
       setShowForm(false);
       setNotice("Je quote staat in het archief!");
       setQuotes(previous => [added, ...previous.filter(quote => quote.id !== added.id)]);
-      setSearch("");
+      clearQuoteFilters();
       setPinnedId(added.id);
       setPendingNote(added.id);
     }
@@ -411,6 +418,11 @@ function App() {
           </button>
         </div>
 
+        <div className="quote-filters" role="group" aria-label="Quotes filteren">
+          <button type="button" className="quote-filter" aria-pressed={myLikes} onClick={() => setMyLikes(value => !value)}>Mijn likes</button>
+          <button type="button" className="quote-filter" aria-pressed={thisMonth} onClick={() => setThisMonth(value => !value)}>Deze maand</button>
+        </div>
+
         {notice && (
           <div className="notice">
             {notice}
@@ -423,10 +435,10 @@ function App() {
         ) : filtered.length === 0 ? (
           <div className="empty">
             <Pin size={30} />
-            <h3>{search ? "Geen resultaten gevonden" : "Het archief is nog leeg"}</h3>
+            <h3>{search || myLikes || thisMonth ? "Geen passende quotes" : "Het archief is nog leeg"}</h3>
             <p>
-              {search
-                ? "Probeer een andere zoekterm."
+              {search || myLikes || thisMonth
+                ? "Pas je zoekterm of filters aan."
                 : "Wees de eerste die een uitspraak toevoegt."}
             </p>
           </div>
