@@ -4,6 +4,7 @@ const STEP = 1.3;
 const ZOOM_DURATION = 240;
 const DOUBLE_TAP_INTERVAL = 350;
 const SWIPE_DISTANCE = 48;
+const MIN_READABLE_OVERVIEW_SCALE = .83;
 const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
 export function mountBoardZoom(root) {
@@ -93,7 +94,7 @@ export function mountBoardZoom(root) {
     resize();
     view.scrollTo(0, 0);
   }
-  function read(note) {
+  function read(note, animated = true) {
     if (!note || !board.contains(note)) return;
     setReadingNote(note);
     const bringToCenter = () => {
@@ -109,8 +110,18 @@ export function mountBoardZoom(root) {
       scale * (view.clientWidth - EDGE * 2) / Math.max(1, rect.width),
       scale * (view.clientHeight - EDGE * 2) / Math.max(1, rect.height),
     );
-    animateZoom(readableScale, { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 },
-      center(), bringToCenter);
+    const from = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+    if (animated) animateZoom(readableScale, from, center(), bringToCenter);
+    else {
+      stopAnimation();
+      zoomTo(readableScale, from, center());
+      bringToCenter();
+    }
+  }
+  function showReadableStart() {
+    // When the whole board would make the text too small, open the first
+    // note at its reading size. "Hele bord" still restores the full overview.
+    if (fit < MIN_READABLE_OVERVIEW_SCALE) read(board.querySelector(".quote-card"), false);
   }
   function navigateNotes(note, direction) {
     const notes = [...board.querySelectorAll(".quote-card")];
@@ -152,7 +163,7 @@ export function mountBoardZoom(root) {
     if (pointers.size >= 2) return;
     const p = point(e);
     const swipeFrom = !pointers.size && e.pointerType === "touch" && !interactive(e) && isReading()
-      ? (e.target.closest(".quote-card") || readingNote)
+      ? readingNote
       : null;
     pointers.set(e.pointerId, { start: p, latest: p, swipeFrom });
     if (pointers.size === 2) {
@@ -241,11 +252,13 @@ export function mountBoardZoom(root) {
   const notesObserver = new MutationObserver(() => {
     if (readingNote && !board.contains(readingNote)) {
       lastTap = undefined;
-      setReadingNote();
+      reset();
+      showReadableStart();
     }
   });
   notesObserver.observe(board, { childList: true });
   reset();
+  showReadableStart();
   return () => {
     stopAnimation();
     setReadingNote();

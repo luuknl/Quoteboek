@@ -7,7 +7,7 @@ export default function ZoomBoard({ children }) {
   return (
     <div className="zoom-board" ref={root}>
       <div className="board-tools">
-        <p>Tik op een briefje om in te zoomen. Veeg naar links of rechts om te bladeren. Tik twee keer voor het hele bord.</p>
+        <p>Veeg op een ingezoomd briefje om te bladeren. Tik dubbel voor het hele bord.</p>
         <button type="button" className="secondary-button" data-zoom="home">Hele bord</button>
       </div>
       <div className="board-viewport" tabIndex={0} role="region" aria-label="Inzoombaar prikbord" aria-describedby="board-instructions">

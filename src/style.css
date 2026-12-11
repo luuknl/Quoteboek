@@ -326,9 +326,9 @@ footer svg { color: var(--accent); }
 @media (min-width: 1040px) {
   .main:has(.zoom-board) { width: calc(100% - 56px); }
 }
-.board-viewport { overflow: hidden; overscroll-behavior-x: none; height: clamp(300px, 54svh, 500px); background: #e8d6ba; border: 1px solid var(--border); border-radius: 9px; touch-action: pan-y; }
+.board-viewport { overflow: hidden; overscroll-behavior-x: none; height: clamp(265px, 43svh, 410px); background: #e8d6ba; border: 1px solid var(--border); border-radius: 9px; touch-action: pan-y; }
 @media (min-width: 768px) {
-  .board-viewport { height: clamp(360px, 70svh, 740px); }
+  .board-viewport { height: clamp(330px, 62svh, 650px); }
 }
 .board-stage { width: max-content; min-width: 100%; padding: 12px; }
 .board-frame { position: relative; margin-inline: auto; overflow: clip; width: 1240px; height: 720px; }
