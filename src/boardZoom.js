@@ -216,7 +216,11 @@ export function mountBoardZoom(root) {
     lastTap = undefined;
     end(e);
   });
-  on(view, "lostpointercapture", end);
+  on(view, "lostpointercapture", e => {
+    // Implicit touch capture starts on the pressed child. Its loss bubbles
+    // here when the viewport takes over; that is not the end of the swipe.
+    if (e.target === view) end(e);
+  });
   on(view, "pointerleave", e => { if (!view.hasPointerCapture?.(e.pointerId) && e.pointerType === "mouse") end(e); });
   on(view, "click", e => {
     if (suppressClick && e.detail !== 0) { e.preventDefault(); e.stopPropagation(); return; }
