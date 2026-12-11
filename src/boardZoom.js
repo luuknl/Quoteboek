@@ -22,6 +22,13 @@ export function mountBoardZoom(root) {
   let animation = 0, targetScale, lastTap, readingNote;
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
+  function setReadingNote(note) {
+    readingNote?.classList.remove("reading-note");
+    readingNote = note;
+    readingNote?.classList.add("reading-note");
+    root.classList.toggle("has-reading-note", Boolean(note));
+  }
+
   function paint() {
     frame.style.width = Math.ceil(board.offsetWidth * scale) + "px";
     frame.style.height = Math.ceil(board.offsetHeight * scale) + "px";
@@ -46,6 +53,7 @@ export function mountBoardZoom(root) {
     const y = (from.y - before.top) / scale;
     scale = Math.min(MAX_ZOOM, Math.max(fit, value));
     overview = scale <= fit + .001;
+    if (readingNote && overview && (targetScale ?? scale) <= fit + .001) setReadingNote();
     paint();
     const after = frame.getBoundingClientRect();
     view.scrollLeft += after.left + x * scale - to.x;
@@ -88,13 +96,13 @@ export function mountBoardZoom(root) {
   function reset() {
     stopAnimation();
     overview = true;
-    readingNote = undefined;
+    setReadingNote();
     resize();
     view.scrollTo(0, 0);
   }
   function read(note) {
     if (!note || !board.contains(note)) return;
-    readingNote = note;
+    setReadingNote(note);
     const bringToCenter = () => {
       if (!board.contains(note)) return;
       const rect = note.getBoundingClientRect();
@@ -118,6 +126,7 @@ export function mountBoardZoom(root) {
   const on = (el, event, fn, options = {}) => el.addEventListener(event, fn, { ...opts, ...options });
   const showOverview = () => {
     lastTap = undefined;
+    setReadingNote();
     animateZoom(fit, center(), undefined, reset);
   };
   on(plus, "click", () => step(STEP));
@@ -236,11 +245,24 @@ export function mountBoardZoom(root) {
       return;
     }
     lastTap = { note, time: now };
-    if (overview || (targetScale ?? scale) < .75) read(note);
+    if (note !== readingNote) read(note);
   }, { capture: true });
   const observer = new ResizeObserver(resize);
   observer.observe(view);
   observer.observe(board);
+  const notesObserver = new MutationObserver(() => {
+    if (readingNote && !board.contains(readingNote)) {
+      lastTap = undefined;
+      setReadingNote();
+    }
+  });
+  notesObserver.observe(board, { childList: true });
   reset();
-  return () => { stopAnimation(); observer.disconnect(); listeners.abort(); };
+  return () => {
+    stopAnimation();
+    setReadingNote();
+    notesObserver.disconnect();
+    observer.disconnect();
+    listeners.abort();
+  };
 }
