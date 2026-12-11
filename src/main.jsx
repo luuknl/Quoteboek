@@ -9,6 +9,7 @@ import {
 import "./style.css";
 import QuoteConfetti from "./QuoteConfetti.jsx";
 import ZoomBoard from "./ZoomBoard.jsx";
+import QuoteReactions, { useQuoteReactions } from "./QuoteReactions.jsx";
 
 const url = import.meta.env.VITE_SUPABASE_URL;
 const key = import.meta.env.VITE_SUPABASE_ANON_KEY;
@@ -41,6 +42,8 @@ function App() {
   const [adminEmail, setAdminEmail] = useState("");
   const [adminPassword, setAdminPassword] = useState("");
   const [adminBusy, setAdminBusy] = useState(false);
+
+  const reactions = useQuoteReactions(supabase, session, quotes);
 
   const isAdmin = Boolean(
     session?.user?.app_metadata?.role === "admin"
@@ -399,7 +402,7 @@ function App() {
         ) : filtered.length === 0 ? (
           <div className="empty">
             <Pin size={30} />
-            <h3>{search ? "Geen resultaten gevonden" : "Het boek is nog leeg"}</h3>
+            <h3>{search ? "Geen resultaten gevonden" : "Het archief is nog leeg"}</h3>
             <p>
               {search
                 ? "Probeer een andere zoekterm."
@@ -407,6 +410,8 @@ function App() {
             </p>
           </div>
         ) : (
+          <>
+          {reactions.error && <p className="reaction-average" role="status">{reactions.error}</p>}
           <ZoomBoard>
             {filtered.map((q, index) => (
               <article
@@ -426,6 +431,7 @@ function App() {
                     <span>{q.location}</span>
                   </div>
                 )}
+                <QuoteReactions stats={reactions.summary[q.id]} onReact={fields => reactions.react(q.id, fields)} />
                 <div className="note-actions">
                   {isAdmin && (
                     <button
@@ -442,6 +448,7 @@ function App() {
               </article>
             ))}
           </ZoomBoard>
+          </>
         )}
       </main>
 
