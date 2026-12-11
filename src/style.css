@@ -315,9 +315,12 @@ footer svg { color: var(--accent); }
 @media (min-width: 768px) {
   .board-viewport { height: clamp(330px, 62svh, 650px); }
 }
-.board-stage { width: max-content; min-width: 100%; padding: 12px; }
-.board-frame { position: relative; margin-inline: auto; overflow: clip; width: 1240px; height: 720px; }
-.board-frame .quote-grid { position: absolute; inset: 0 auto auto 0; width: 1240px; min-height: 720px; align-content: start; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 34px; gap: 28px; border-width: 18px; transform-origin: top left; transform: scale(var(--board-zoom, 1)); }
+@media (max-width: 540px) {
+  .board-viewport { margin-inline: -8px; }
+}
+.board-stage { width: max-content; min-width: 100%; padding: 8px; }
+.board-frame { position: relative; margin-inline: auto; overflow: clip; width: 1420px; height: 780px; }
+.board-frame .quote-grid { position: absolute; inset: 0 auto auto 0; width: 1420px; min-height: 780px; align-content: start; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 30px; gap: 28px; border-width: 18px; transform-origin: top left; transform: scale(var(--board-zoom, 1)); }
 .board-frame .quote-card { align-self: start; padding-inline: 16px; }
 .board-frame .quote-card { transition: filter 180ms ease-out, opacity 180ms ease-out; }
 .has-reading-note .quote-card:not([data-reading-note]):not(:has(button:focus-visible, a:focus-visible)) {

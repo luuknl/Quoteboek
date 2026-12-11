@@ -1,4 +1,6 @@
-const EDGE = 12;
+const EDGE = 8;
+const PREFERRED_READING_SCALE = 1.18;
+const READING_MARGIN = 14;
 const MAX_ZOOM = 2;
 const STEP = 1.3;
 const ZOOM_DURATION = 240;
@@ -115,9 +117,9 @@ export function mountBoardZoom(root) {
     };
     const rect = note.getBoundingClientRect();
     const readableScale = Math.min(
-      Math.max(targetScale ?? scale, 1, fit * STEP),
-      scale * (view.clientWidth - EDGE * 2) / Math.max(1, rect.width),
-      scale * (view.clientHeight - EDGE * 2) / Math.max(1, rect.height),
+      Math.max(targetScale ?? scale, PREFERRED_READING_SCALE, fit * STEP),
+      scale * (view.clientWidth - READING_MARGIN * 2) / Math.max(1, rect.width),
+      scale * (view.clientHeight - READING_MARGIN * 2) / Math.max(1, rect.height),
     );
     const from = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
     if (animated) animateZoom(readableScale, from, center(), bringToCenter);
