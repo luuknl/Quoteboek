@@ -1,6 +1,7 @@
 const EDGE = 12;
 const MAX_ZOOM = 2;
 const STEP = 1.3;
+const ZOOM_DURATION = 240;
 const midpoint = (a, b) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
 const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
@@ -16,13 +17,16 @@ export function mountBoardZoom(root) {
   const pointers = new Map();
   let scale = 1, fit = 1, overview = true, moved = false, suppressClick = false;
 
+  let animation = 0, targetScale;
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
   function paint() {
     frame.style.width = Math.ceil(board.offsetWidth * scale) + "px";
     frame.style.height = Math.ceil(board.offsetHeight * scale) + "px";
     frame.style.setProperty("--board-zoom", scale);
     level.textContent = Math.round(scale * 100) + "%";
-    out.disabled = scale <= fit + .001;
-    plus.disabled = scale >= MAX_ZOOM - .001;
+    out.disabled = (targetScale ?? scale) <= fit + .001;
+    plus.disabled = (targetScale ?? scale) >= MAX_ZOOM - .001;
   }
   function resize() {
     fit = Math.max(.04, Math.min(1, (view.clientWidth - EDGE * 2) / board.offsetWidth,
@@ -45,33 +49,70 @@ export function mountBoardZoom(root) {
     view.scrollLeft += after.left + x * scale - to.x;
     view.scrollTop += after.top + y * scale - to.y;
   }
+  function stopAnimation() {
+    if (animation) cancelAnimationFrame(animation);
+    animation = 0;
+    targetScale = undefined;
+  }
+  function animateZoom(value, from = center(), to = from, finish) {
+    stopAnimation();
+    const target = Math.min(MAX_ZOOM, Math.max(fit, value));
+    if (reducedMotion.matches || Math.abs(target - scale) < .001) {
+      zoomTo(target, from, to);
+      finish?.();
+      return;
+    }
+    const startScale = scale;
+    const startTime = performance.now();
+    let anchor = from;
+    targetScale = target;
+    paint();
+    function tick(now) {
+      const t = Math.max(0, Math.min(1, (now - startTime) / ZOOM_DURATION));
+      const eased = 1 - (1 - t) ** 3;
+      const next = { x: from.x + (to.x - from.x) * eased, y: from.y + (to.y - from.y) * eased };
+      if (t === 1) { animation = 0; targetScale = undefined; }
+      zoomTo(startScale + (target - startScale) * eased, anchor, next);
+      anchor = next;
+      if (t < 1) animation = requestAnimationFrame(tick);
+      else finish?.();
+    }
+    animation = requestAnimationFrame(tick);
+  }
+  function step(multiplier) {
+    animateZoom((targetScale ?? scale) * multiplier);
+  }
   function reset() {
+    stopAnimation();
     overview = true;
     resize();
     view.scrollTo(0, 0);
   }
   function read(note) {
     if (!note || !board.contains(note)) return;
-    if (scale < 1) {
+    const bringToCenter = () => {
+      if (!board.contains(note)) return;
       const rect = note.getBoundingClientRect();
-      zoomTo(1, { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 }, center());
-    }
+      const at = center();
+      view.scrollLeft += rect.left + rect.width / 2 - at.x;
+      view.scrollTop += rect.top + rect.height / 2 - at.y;
+    };
     const rect = note.getBoundingClientRect();
-    const at = center();
-    view.scrollLeft += rect.left + rect.width / 2 - at.x;
-    view.scrollTop += rect.top + rect.height / 2 - at.y;
+    animateZoom(Math.max(scale, 1), { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 },
+      center(), bringToCenter);
   }
   const opts = { signal: listeners.signal };
   const on = (el, event, fn, options = {}) => el.addEventListener(event, fn, { ...opts, ...options });
-  on(plus, "click", () => zoomTo(scale * STEP));
-  on(out, "click", () => zoomTo(scale / STEP));
-  on(home, "click", reset);
+  const showOverview = () => animateZoom(fit, center(), undefined, reset);
+  on(plus, "click", () => step(STEP));
+  on(out, "click", () => step(1 / STEP));
+  on(home, "click", showOverview);
   on(root, "pinboard:read-note", e => read(e.detail));
   on(view, "keydown", e => {
     if (e.target !== view || e.ctrlKey || e.metaKey || e.altKey) return;
-    if (e.key === "+" || e.key === "=") zoomTo(scale * STEP);
-    else if (e.key === "-") zoomTo(scale / STEP);
-    else if (e.key === "0") reset();
+    if (e.key === "+" || e.key === "=") step(STEP);
+    else if (e.key === "-") step(1 / STEP);
+    else if (e.key === "0") showOverview();
     else return;
     e.preventDefault();
   });
@@ -79,7 +120,7 @@ export function mountBoardZoom(root) {
   const interactive = e => e.target.closest("button, a, input, select, textarea");
   on(view, "pointerdown", e => {
     if (e.button !== 0 || (e.pointerType === "mouse" && interactive(e))) return;
-    if (!pointers.size) { moved = false; suppressClick = false; }
+    if (!pointers.size) { stopAnimation(); paint(); moved = false; suppressClick = false; }
     if (pointers.size >= 2) return;
     const p = point(e);
     pointers.set(e.pointerId, { start: p, latest: p });
@@ -123,5 +164,5 @@ export function mountBoardZoom(root) {
   observer.observe(view);
   observer.observe(board);
   reset();
-  return () => { observer.disconnect(); listeners.abort(); };
+  return () => { stopAnimation(); observer.disconnect(); listeners.abort(); };
 }
