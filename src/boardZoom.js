@@ -10,10 +10,7 @@ export function mountBoardZoom(root) {
   const view = root.querySelector(".board-viewport");
   const frame = root.querySelector(".board-frame");
   const board = root.querySelector(".quote-grid");
-  const out = root.querySelector("[data-zoom='out']");
-  const plus = root.querySelector("[data-zoom='in']");
   const home = root.querySelector("[data-zoom='home']");
-  const level = root.querySelector(".board-zoom-level");
   const listeners = new AbortController();
   const pointers = new Map();
   let scale = 1, fit = 1, overview = true, moved = false, suppressClick = false;
@@ -32,9 +29,6 @@ export function mountBoardZoom(root) {
     frame.style.width = Math.ceil(board.offsetWidth * scale) + "px";
     frame.style.height = Math.ceil(board.offsetHeight * scale) + "px";
     frame.style.setProperty("--board-zoom", scale);
-    level.textContent = Math.round(scale * 100) + "%";
-    out.disabled = (targetScale ?? scale) <= fit + .001;
-    plus.disabled = (targetScale ?? scale) >= MAX_ZOOM - .001;
   }
   function resize() {
     fit = Math.max(.04, Math.min(1, (view.clientWidth - EDGE * 2) / board.offsetWidth,
@@ -133,8 +127,6 @@ export function mountBoardZoom(root) {
     setReadingNote();
     animateZoom(fit, center(), undefined, reset);
   };
-  on(plus, "click", () => step(STEP));
-  on(out, "click", () => step(1 / STEP));
   on(home, "click", showOverview);
   on(root, "pinboard:read-note", e => {
     lastTap = undefined;

@@ -321,10 +321,7 @@ footer svg { color: var(--accent); }
 
 .board-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
 .board-tools p { margin: 0; color: var(--muted); font-size: .88rem; }
-.board-zoom-controls { display: flex; align-items: center; gap: 6px; }
-.board-zoom-controls button { min-width: 44px; padding-inline: 8px; background: var(--surface); }
-.board-zoom-controls button:disabled { opacity: .48; cursor: default; }
-.board-zoom-level { min-width: 3.1rem; text-align: center; font-variant-numeric: tabular-nums; color: var(--muted); font-size: .85rem; }
+.board-tools .secondary-button { min-width: 44px; background: var(--surface); }
 .main:has(.zoom-board) { max-width: 1280px; }
 @media (min-width: 1040px) {
   .main:has(.zoom-board) { width: calc(100% - 56px); }
