@@ -8,7 +8,7 @@ export default function ZoomBoard({ children }) {
   return (
     <div className="zoom-board" ref={root}>
       <div className="board-tools">
-        <p>Tik op een briefje om in te zoomen. Tik twee keer op hetzelfde briefje voor het hele bord.</p>
+        <p>Tik op een briefje om in te zoomen. Veeg naar links of rechts om te bladeren. Tik twee keer voor het hele bord.</p>
         <div className="board-zoom-controls" role="group" aria-label="Zoomen op het prikbord">
           <button type="button" className="secondary-button" data-zoom="out" aria-label="Uitzoomen"><Minus size={16} aria-hidden="true" /></button>
           <span className="board-zoom-level" aria-label="Zoomniveau">100%</span>
@@ -21,7 +21,7 @@ export default function ZoomBoard({ children }) {
           <section className="quote-grid" aria-labelledby="board-title">{children}</section>
         </div></div>
       </div>
-      <p className="screen-reader-only" id="board-instructions">Gebruik plus en min om te zoomen, nul voor het hele bord en de pijltjestoetsen om te verschuiven.</p>
+      <p className="screen-reader-only" id="board-instructions">Gebruik plus en min om te zoomen, nul voor het hele bord en links of rechts om door ingezoomde briefjes te bladeren.</p>
     </div>
   );
 }
