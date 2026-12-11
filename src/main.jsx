@@ -408,7 +408,7 @@ function App() {
           </div>
         ) : (
           <ZoomBoard>
-            {filtered.map(q => (
+            {filtered.map((q, index) => (
               <article
                 className={q.id === highlightedId ? "quote-card quote-card-highlighted" : "quote-card"}
                 key={q.id}
@@ -426,8 +426,8 @@ function App() {
                     <span>{q.location}</span>
                   </div>
                 )}
-                {isAdmin && (
-                  <div className="note-actions">
+                <div className="note-actions">
+                  {isAdmin && (
                     <button
                       type="button"
                       className="delete-button"
@@ -436,8 +436,9 @@ function App() {
                     >
                       <Trash2 size={15} aria-hidden="true" /> Verwijderen
                     </button>
-                  </div>
-                )}
+                  )}
+                  <span className="note-position">{index + 1} van {filtered.length}</span>
+                </div>
               </article>
             ))}
           </ZoomBoard>

@@ -169,6 +169,7 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 }
 .note-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 12px; }
 .note-actions .delete-button { margin-top: 0; }
+.note-position { margin-inline-start: auto; color: var(--muted); font-size: .82rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .quote-text { margin: 0; font: 650 clamp(1.12rem, 2.5vw, 1.35rem)/1.4 var(--ui); letter-spacing: -.02em; white-space: pre-wrap; }
 .quote-meta-location { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: .84rem; margin-top: 13px; }
 .quote-meta-location svg { flex: none; }
@@ -306,9 +307,6 @@ footer svg { color: var(--accent); }
 .board-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
 .board-tools p { margin: 0; color: var(--muted); font-size: .88rem; }
 .board-tools .secondary-button { min-width: 44px; background: var(--surface); }
-.board-tools-actions { display: flex; align-items: center; gap: 10px; }
-.board-position { color: var(--muted); font-size: .88rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.board-position:empty { display: none; }
 .main:has(.zoom-board) { max-width: 1280px; }
 @media (min-width: 1040px) {
   .main:has(.zoom-board) { width: calc(100% - 56px); }
