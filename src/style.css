@@ -352,3 +352,27 @@ footer svg { color: var(--accent); }
 .note-stars button.filled .snack-shape { fill: #a4612d; stroke: #794718; }
 .note-stars button.filled .snack-mark { stroke: #fff0c8; }
 .reaction-average { display: block; color: var(--muted); font-size: .82rem; }
+
+.board-heading-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.top-quotes-dialog { margin: auto; color: var(--ink); max-height: 85svh; overflow: auto; }
+.top-quotes-dialog::backdrop { background: var(--modal-overlay); }
+.top-quotes-dialog ol { margin: 15px 0 0; padding-inline-start: 1.65rem; }
+.top-quotes-dialog li { margin-block: 8px; }
+.top-quotes-entry { width: 100%; text-align: start; color: var(--ink); background: #f4e3c9; border: 1px solid var(--border); border-radius: 6px; padding: 9px 11px; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.top-quotes-entry:hover { background: #edd5ae; }
+.top-quotes-entry span:first-child { overflow-wrap: anywhere; }
+.top-quotes-entry span:last-child { white-space: nowrap; color: var(--muted); font-size: .82rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .quote-card.just-pinned { animation: note-drop 420ms ease-out both; }
+  .quote-card.just-pinned .note-pin { animation: pin-tap 260ms 230ms cubic-bezier(.15,.65,.3,1.35) both; }
+}
+@keyframes note-drop {
+  0% { translate: 0 -18px; opacity: .35; }
+  70% { translate: 0 2px; opacity: 1; }
+  100% { translate: 0 0; opacity: 1; }
+}
+@keyframes pin-tap {
+  0% { translate: 0 -17px; scale: 1.24; opacity: 0; }
+  60% { translate: 0 2px; scale: .91; opacity: 1; }
+  100% { translate: 0 0; scale: 1; opacity: 1; }
+}
