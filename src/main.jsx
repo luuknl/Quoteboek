@@ -7,6 +7,7 @@ import {
   LogOut, Trash2, X, Quote as QuoteIcon, ShieldCheck
 } from "lucide-react";
 import "./style.css";
+import QuoteConfetti from "./QuoteConfetti.jsx";
 
 const url = import.meta.env.VITE_SUPABASE_URL;
 const key = import.meta.env.VITE_SUPABASE_ANON_KEY;
@@ -25,6 +26,7 @@ function App() {
     person: "", location: "", description: "", quote: ""
   });
   const [saving, setSaving] = useState(false);
+  const [confetti, setConfetti] = useState(null);
   const [notice, setNotice] = useState("");
   const [session, setSession] = useState(null);
 
@@ -128,6 +130,12 @@ function App() {
     );
   }, [quotes, search]);
 
+  useEffect(() => {
+    if (!confetti) return;
+    const timeout = window.setTimeout(() => setConfetti(null), 1750);
+    return () => window.clearTimeout(timeout);
+  }, [confetti]);
+
   async function submitQuote(e) {
     e.preventDefault();
 
@@ -155,6 +163,9 @@ function App() {
       });
       setShowForm(false);
       setNotice("Je quote staat in het grote quote boek!");
+      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        setConfetti(previous => ({ id: (previous?.id ?? 0) + 1 }));
+      }
       loadQuotes();
     }
   }
@@ -307,6 +318,7 @@ function App() {
 
   return (
     <div className="app-shell">
+      {confetti && <QuoteConfetti key={confetti.id} />}
       <header className="hero">
         <div className="topline">
           <span className="brand">
