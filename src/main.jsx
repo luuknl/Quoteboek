@@ -4,10 +4,13 @@ import { createRoot } from "react-dom/client";
 import { createClient } from "@supabase/supabase-js";
 import {
   Pin, Plus, Search, MapPin, LogIn,
-  LogOut, Trash2, X, ShieldCheck, Copy, Check, Shuffle
+  LogOut, Trash2, X, ShieldCheck, Shuffle
 } from "lucide-react";
 import "./style.css";
-import QuoteConfetti from "./QuoteConfetti.jsx";
+import { topQuotes } from "./topQuotes.js";
+import { monthKey } from "./quoteFilters.js";
+import ZoomBoard from "./ZoomBoard.jsx";
+import QuoteReactions, { useQuoteReactions } from "./QuoteReactions.jsx";
 
 const url = import.meta.env.VITE_SUPABASE_URL;
 const key = import.meta.env.VITE_SUPABASE_ANON_KEY;
@@ -21,8 +24,9 @@ function App() {
   const [quotes, setQuotes] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
+  const [myLikes, setMyLikes] = useState(false);
+  const [thisMonth, setThisMonth] = useState(false);
   const [highlightedId, setHighlightedId] = useState(null);
-  const [copyStatus, setCopyStatus] = useState(null);
   const quoteNotes = useRef(new Map());
 
   const [showForm, setShowForm] = useState(false);
@@ -30,7 +34,9 @@ function App() {
     location: "", quote: ""
   });
   const [saving, setSaving] = useState(false);
-  const [confetti, setConfetti] = useState(null);
+  const [pinnedId, setPinnedId] = useState(null);
+  const [pendingNote, setPendingNote] = useState(null);
+  const topDialog = useRef(null);
   const [notice, setNotice] = useState("");
   const [session, setSession] = useState(null);
 
@@ -41,6 +47,8 @@ function App() {
   const [adminEmail, setAdminEmail] = useState("");
   const [adminPassword, setAdminPassword] = useState("");
   const [adminBusy, setAdminBusy] = useState(false);
+
+  const reactions = useQuoteReactions(supabase, session, quotes);
 
   const isAdmin = Boolean(
     session?.user?.app_metadata?.role === "admin"
@@ -71,7 +79,7 @@ function App() {
 
     const { data, error } = await supabase
       .from("quotes")
-      .select("id, location, quote")
+      .select("id, location, quote, created_at")
       .order("created_at", { ascending: false });
 
     if (error) {
@@ -122,43 +130,52 @@ function App() {
     }
   }
 
+  const currentMonth = monthKey(Date.now());
   const filtered = useMemo(() => {
     const term = search.trim().toLowerCase();
-
-    if (!term) return quotes;
-
     return quotes.filter(q =>
-      [q.location, q.quote].some(
-        v => (v || "").toLowerCase().includes(term)
-      )
+      (!myLikes || reactions.summary[q.id]?.liked === true) &&
+      (!thisMonth || monthKey(q.created_at) === currentMonth) &&
+      (!term || [q.location, q.quote].some(v => (v || "").toLowerCase().includes(term)))
     );
-  }, [quotes, search]);
+  }, [quotes, search, myLikes, thisMonth, currentMonth, reactions.summary]);
+
+  function clearQuoteFilters() {
+    setSearch("");
+    setMyLikes(false);
+    setThisMonth(false);
+  }
+
+  const leaders = useMemo(() => topQuotes(quotes, id => reactions.summary[id]?.likes),
+    [quotes, reactions.summary]);
+
+  function openNote(id) {
+    const note = quoteNotes.current.get(id);
+    if (!note) return;
+    setHighlightedId(id);
+    note.closest(".zoom-board")?.dispatchEvent(new CustomEvent("pinboard:read-note", { detail: note }));
+    note.focus({ preventScroll: true });
+  }
 
   useEffect(() => {
-    if (!confetti) return;
-    const timeout = window.setTimeout(() => setConfetti(null), 1750);
-    return () => window.clearTimeout(timeout);
-  }, [confetti]);
+    if (!pendingNote || !quoteNotes.current.has(pendingNote)) return;
+    const frame = requestAnimationFrame(() => {
+      openNote(pendingNote);
+      setPendingNote(null);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [pendingNote, filtered]);
+
+  function openRankedNote(id) {
+    topDialog.current?.close();
+    clearQuoteFilters();
+    setPendingNote(id);
+  }
 
   function surpriseQuote() {
     const alternatives = filtered.filter(quote => quote.id !== highlightedId);
     const pool = alternatives.length ? alternatives : filtered;
-    if (!pool.length) return;
-    const picked = pool[Math.floor(Math.random() * pool.length)];
-    const note = quoteNotes.current.get(picked.id);
-    setHighlightedId(picked.id);
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    note?.scrollIntoView?.({ block: "nearest", behavior: reducedMotion ? "auto" : "smooth" });
-    note?.focus({ preventScroll: true });
-  }
-
-  async function copyQuote(quote) {
-    try {
-      await navigator.clipboard.writeText(quote.quote);
-      setCopyStatus({ id: quote.id, ok: true });
-    } catch {
-      setCopyStatus({ id: quote.id, ok: false });
-    }
+    if (pool.length) openNote(pool[Math.floor(Math.random() * pool.length)].id);
   }
 
   async function submitQuote(e) {
@@ -171,12 +188,12 @@ function App() {
     setSaving(true);
     setNotice("");
 
-    const { error } = await supabase.from("quotes").insert({
+    const { data: added, error } = await supabase.from("quotes").insert({
       // The database still requires a non-empty legacy person field.
       person: "Anoniem",
       location: form.location.trim() || null,
       quote: form.quote.trim()
-    });
+    }).select("id, location, quote, created_at").single();
 
     setSaving(false);
 
@@ -187,11 +204,11 @@ function App() {
         location: "", quote: ""
       });
       setShowForm(false);
-      setNotice("Je quote staat in het grote quote boek!");
-      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        setConfetti(previous => ({ id: (previous?.id ?? 0) + 1 }));
-      }
-      loadQuotes();
+      setNotice("Je quote staat in het archief!");
+      setQuotes(previous => [added, ...previous.filter(quote => quote.id !== added.id)]);
+      clearQuoteFilters();
+      setPinnedId(added.id);
+      setPendingNote(added.id);
     }
   }
 
@@ -249,7 +266,7 @@ function App() {
         <div className="modal-backdrop">
           <form className="modal admin-modal login-paper" onSubmit={guestLogin}>
             <Pin className="login-pin" size={24} aria-hidden="true" />
-            <h2>Het grote quoteboek</h2>
+            <h2>Het grote quote archief</h2>
             <p className="modal-intro">
               Vul de toegangscode in om het boek te openen.
             </p>
@@ -270,7 +287,7 @@ function App() {
               disabled={guestBusy}
             >
               <LogIn size={17} />
-              {guestBusy ? "Even controleren…" : "Naar het quote boek"}
+              {guestBusy ? "Even controleren…" : "Naar het archief"}
             </button>
 
             {notice && <div className="notice">{notice}</div>}
@@ -339,11 +356,10 @@ function App() {
 
   return (
     <div className="app-shell">
-      {confetti && <QuoteConfetti key={confetti.id} />}
       <header className="hero">
         <div className="topline">
           <span className="brand">
-            <Pin size={18} aria-hidden="true" /> Quoteboek
+            <Pin size={18} aria-hidden="true" /> Quote archief
           </span>
 
           <div className="top-actions">
@@ -362,7 +378,7 @@ function App() {
         </div>
 
         <div className="hero-content">
-          <h1>Het grote quoteboek<span aria-hidden="true">.</span></h1>
+          <h1>Het grote quote archief<span aria-hidden="true">.</span></h1>
           <p>Voor uitspraken die je wilt bewaren.</p>
         </div>
       </header>
@@ -373,9 +389,14 @@ function App() {
             <h2 id="board-title">Prikbord</h2>
             <span className="count">{quotes.length} {quotes.length === 1 ? "quote" : "quotes"}</span>
           </div>
+          <div className="board-heading-actions">
+            <button type="button" className="secondary-button" disabled={loading} onClick={() => topDialog.current?.showModal()}>
+              Frikandel Top 5
+            </button>
           <button type="button" className="secondary-button surprise-button" disabled={loading || !filtered.length} onClick={surpriseQuote}>
             <Shuffle size={16} aria-hidden="true" /> Verras me
           </button>
+          </div>
         </section>
 
         <div className="toolbar">
@@ -384,7 +405,7 @@ function App() {
             <input
               value={search}
               onChange={e => setSearch(e.target.value)}
-              placeholder="Zoek in het quoteboek…"
+              placeholder="Zoek in het archief…"
               aria-label="Zoek op quote of locatie"
             />
           </div>
@@ -395,6 +416,11 @@ function App() {
           >
             <Plus size={17} /> Nieuwe quote
           </button>
+        </div>
+
+        <div className="quote-filters" role="group" aria-label="Quotes filteren">
+          <button type="button" className="quote-filter" aria-pressed={myLikes} onClick={() => setMyLikes(value => !value)}>Mijn likes</button>
+          <button type="button" className="quote-filter" aria-pressed={thisMonth} onClick={() => setThisMonth(value => !value)}>Deze maand</button>
         </div>
 
         {notice && (
@@ -409,18 +435,20 @@ function App() {
         ) : filtered.length === 0 ? (
           <div className="empty">
             <Pin size={30} />
-            <h3>{search ? "Geen resultaten gevonden" : "Het boek is nog leeg"}</h3>
+            <h3>{search || myLikes || thisMonth ? "Geen passende quotes" : "Het archief is nog leeg"}</h3>
             <p>
-              {search
-                ? "Probeer een andere zoekterm."
+              {search || myLikes || thisMonth
+                ? "Pas je zoekterm of filters aan."
                 : "Wees de eerste die een uitspraak toevoegt."}
             </p>
           </div>
         ) : (
-          <section className="quote-grid" aria-labelledby="board-title">
-            {filtered.map(q => (
+          <>
+          {reactions.error && <p className="reaction-average" role="status">{reactions.error}</p>}
+          <ZoomBoard>
+            {filtered.map((q, index) => (
               <article
-                className={q.id === highlightedId ? "quote-card quote-card-highlighted" : "quote-card"}
+                className={"quote-card" + (q.id === highlightedId ? " quote-card-highlighted" : "") + (q.id === pinnedId ? " just-pinned" : "")}
                 key={q.id}
                 tabIndex={-1}
                 ref={node => {
@@ -436,12 +464,8 @@ function App() {
                     <span>{q.location}</span>
                   </div>
                 )}
+                <QuoteReactions stats={reactions.summary[q.id]} onReact={fields => reactions.react(q.id, fields)} />
                 <div className="note-actions">
-                  <button type="button" className="copy-button" onClick={() => copyQuote(q)}>
-                    {copyStatus?.id === q.id && copyStatus.ok
-                      ? <><Check size={15} aria-hidden="true" /> Gekopieerd</>
-                      : <><Copy size={15} aria-hidden="true" /> Kopieer</>}
-                  </button>
                   {isAdmin && (
                     <button
                       type="button"
@@ -452,20 +476,30 @@ function App() {
                       <Trash2 size={15} aria-hidden="true" /> Verwijderen
                     </button>
                   )}
-                </div>
-                <div className="copy-status" role="status">
-                  {copyStatus?.id === q.id && (copyStatus.ok ? "Quote gekopieerd." : "Kopiëren lukt hier niet. Selecteer de tekst om hem te kopiëren.")}
+                  <span className="note-position">{index + 1} van {filtered.length}</span>
                 </div>
               </article>
             ))}
-          </section>
+          </ZoomBoard>
+          </>
         )}
       </main>
 
       <footer>
         <Pin size={17} />
-        <span>Het grote quoteboek</span>
+        <span>Het grote quote archief</span>
       </footer>
+
+      <dialog className="modal top-quotes-dialog" aria-labelledby="top-quotes-title" ref={topDialog}>
+        <button type="button" className="close" aria-label="Sluiten" onClick={() => topDialog.current?.close()}><X /></button>
+        <h2 id="top-quotes-title">Frikandel Top 5</h2>
+        <p className="modal-intro">De meest gelikete quotes. Tik op een quote om het briefje te openen.</p>
+        {reactions.error ? <p>{reactions.error}</p> : leaders.length ? <ol>{leaders.map(({ quote, likes }) => (
+          <li key={quote.id}><button type="button" className="top-quotes-entry" onClick={() => openRankedNote(quote.id)}>
+            <span>{quote.quote}</span><span>{likes} {likes === 1 ? "like" : "likes"}</span>
+          </button></li>
+        ))}</ol> : <p>Nog geen likes op het prikbord.</p>}
+      </dialog>
 
       {showForm && (
         <div
